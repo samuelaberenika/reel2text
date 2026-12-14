@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="reel2text — Instagram Reels and TikToks into readable transcripts">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0D1117"/>
+      <stop offset="100%" stop-color="#0A0E14"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.12" cy="0.1" r="0.75">
+      <stop offset="0%" stop-color="#1F6FEB" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#0D1117" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.92" cy="1.0" r="0.7">
+      <stop offset="0%" stop-color="#2EA043" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0D1117" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#58A6FF"/>
+      <stop offset="55%" stop-color="#3FB950"/>
+      <stop offset="100%" stop-color="#D2A8FF"/>
+    </linearGradient>
+    <style>
+      .t { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+      .title { font-size: 68px; font-weight: 800; letter-spacing: -2.5px; fill: #E6EDF3; }
+      .sub { font-size: 23px; font-weight: 400; fill: #8B949E; }
+      .pill { font-size: 14px; font-weight: 600; fill: #C9D1D9; }
+      .boxt { font-size: 15px; font-weight: 700; letter-spacing: 1.6px; fill: #E6EDF3; }
+      .boxs { font-size: 12px; font-weight: 400; fill: #7D8590; }
+      .note { font-size: 13px; font-weight: 400; fill: #6E7681; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="360" rx="18" fill="url(#bg)"/>
+  <rect width="1280" height="360" rx="18" fill="url(#glow)"/>
+  <rect width="1280" height="360" rx="18" fill="url(#glow2)"/>
+  <rect x="0.75" y="0.75" width="1278.5" height="358.5" rx="17" fill="none" stroke="#21262D" stroke-width="1.5"/>
+
+  <!-- accent rule -->
+  <rect x="64" y="56" width="72" height="5" rx="2.5" fill="url(#accent)"/>
+
+  <text class="t title" x="64" y="132">reel2text</text>
+  <text class="t sub" x="64" y="176">Send a Reel or TikTok link. Get the words back.</text>
+
+  <!-- pills -->
+  <g>
+    <rect x="64" y="200" width="150" height="34" rx="17" fill="#161B22" stroke="#30363D"/>
+    <circle cx="86" cy="217" r="4" fill="#3FB950"/>
+    <text class="t pill" x="100" y="222">runs locally</text>
+
+    <rect x="226" y="200" width="168" height="34" rx="17" fill="#161B22" stroke="#30363D"/>
+    <circle cx="248" cy="217" r="4" fill="#58A6FF"/>
+    <text class="t pill" x="262" y="222">no API key</text>
+
+    <rect x="406" y="200" width="212" height="34" rx="17" fill="#161B22" stroke="#30363D"/>
+    <circle cx="428" cy="217" r="4" fill="#D2A8FF"/>
+    <text class="t pill" x="442" y="222">CPU only, no GPU</text>
+  </g>
+
+  <!-- pipeline -->
+  <g>
+    <!-- box 1 -->
+    <rect x="164" y="252" width="280" height="66" rx="13" fill="#161B22" stroke="#30363D" stroke-width="1.5"/>
+    <path d="M186 274 h14 a4 4 0 0 1 4 4 v18 a4 4 0 0 1 -4 4 h-14 a4 4 0 0 1 -4 -4 v-18 a4 4 0 0 1 4 -4 z M196 283 l8 6 -8 6" fill="none" stroke="#58A6FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text class="t boxt" x="220" y="280">PASTE A LINK</text>
+    <text class="t boxs" x="220" y="299">instagram.com/reel · tiktok.com</text>
+
+    <!-- arrow -->
+    <path d="M456 285 h24" stroke="#30363D" stroke-width="2" stroke-linecap="round"/>
+    <path d="M476 280 l6 5 -6 5" fill="none" stroke="#58A6FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- box 2 -->
+    <rect x="500" y="252" width="280" height="66" rx="13" fill="#161B22" stroke="#30363D" stroke-width="1.5"/>
+    <g stroke="#3FB950" stroke-width="2" stroke-linecap="round">
+      <path d="M522 285 v-8"/><path d="M529 285 v-16"/><path d="M536 285 v-11"/><path d="M543 285 v-19"/><path d="M550 285 v-6"/>
+    </g>
+    <text class="t boxt" x="566" y="280">WHISPER ON CPU</text>
+    <text class="t boxs" x="566" y="299">small.en · ~2× realtime</text>
+
+    <!-- arrow -->
+    <path d="M792 285 h24" stroke="#30363D" stroke-width="2" stroke-linecap="round"/>
+    <path d="M812 280 l6 5 -6 5" fill="none" stroke="#58A6FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- box 3 -->
+    <rect x="836" y="252" width="280" height="66" rx="13" fill="#161B22" stroke="#30363D" stroke-width="1.5"/>
+    <g stroke="#D2A8FF" stroke-width="2" stroke-linecap="round">
+      <path d="M858 275 h22"/><path d="M858 283 h16"/><path d="M858 291 h22"/><path d="M858 299 h10"/>
+    </g>
+    <text class="t boxt" x="892" y="280">TRANSCRIPT OUT</text>
+    <text class="t boxs" x="892" y="299">.txt · .md · .json</text>
+  </g>
+
+  <text class="t note" x="1216" y="340" text-anchor="end">MIT licensed</text>
+</svg>

@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "reel2text"
+version = "1.0.0"
+description = "Turn Instagram Reels and TikToks into readable transcripts. No API keys for the transcription."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Samuel Aberenika" }]
+keywords = ["transcription", "whisper", "instagram", "tiktok", "reels", "speech-to-text"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+dependencies = [
+  "faster-whisper>=1.0.0",
+  "numpy>=1.24",
+]
+
+[project.scripts]
+reel2text = "reel2text.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/samuelaberenika/reel2text"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/reel2text"]

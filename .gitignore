@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Output
+transcripts/
+*.mp3
+*.m4a
+.m4a
+a16k.wav
+
+# OS
+.DS_Store
+Thumbs.db
