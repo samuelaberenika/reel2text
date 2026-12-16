@@ -24,6 +24,7 @@ dependencies = [
 
 [project.scripts]
 reel2text = "reel2text.cli:main"
+reel2text-inbox = "reel2text.inbox:main"
 
 [project.urls]
 Homepage = "https://github.com/samuelaberenika/reel2text"

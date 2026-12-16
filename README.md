@@ -149,6 +149,50 @@ export REEL2TEXT_MODEL="your-model"
 
 Or drop the same three values in `~/.config/reel2text/config.json` as `base_url`, `api_key`, `model`. Leave it unset and everything still works — you just get the raw transcript.
 
+## Running the inbox (a dedicated Instagram account)
+
+`reel2text-inbox` is the DM server. A message containing a Reel or TikTok link comes in, the transcript goes back in the same thread.
+
+```bash
+export IG_APP_SECRET="..."             # Meta app secret — verifies incoming webhooks
+export IG_WEBHOOK_VERIFY_TOKEN="..."   # any random string, pasted into Meta too
+export IG_ACCESS_TOKEN="..."           # long-lived Instagram user access token
+reel2text-inbox --port 8089
+# or, with no credentials at all, to see the replies printed instead of sent:
+reel2text-inbox --dry-run
+```
+
+### Setting up the dedicated account
+
+1. **Make a new Instagram account** for this — don't use your personal one. It needs no followers and no posts.
+2. **Switch it to a professional account** (Settings → Account type). Creator or Business both work.
+3. **Allow connected tools**: Settings → *Messages and story replies* → *Connected tools* → turn on access. Skip this and the API silently receives nothing.
+4. **Create a Meta app** at [developers.facebook.com](https://developers.facebook.com) — type **Business**, then add the **Instagram** product.
+5. **Grant the two scopes** `instagram_business_basic` and `instagram_business_manage_messages`, and take a long-lived access token.
+6. **Point the webhook** at your server: `https://your-host/webhook`, with your verify token. Subscribe to the **`messages`** field.
+7. **Set the app live.** Meta only delivers webhooks to a published app — the Development toggle receives nothing. With no App Review, deliveries reach only people with a role on the app, which for a personal tool is just you.
+
+Two things that bite here. A **Facebook Page is not required** if you use the newer Instagram API with Instagram Login (`graph.instagram.com`) — that's the old Messenger-mediated path. And Meta **retries** any webhook it doesn't get a fast 200 for, so the server acknowledges first and transcribes in the background; the transcript lands as a follow-up message a minute later, which is why it opens with *"On it — give me a minute."*
+
+Replies are capped at 1000 characters, so long transcripts arrive as several consecutive messages, split on sentence boundaries.
+
+## On TikTok DMs
+
+This is worth stating plainly, because it's the one part of the plan that TikTok blocks.
+
+**TikTok exposes no DM API to third parties.** Its general developer API covers content, analytics and commerce, and explicitly excludes private messages for privacy reasons. There is a Business Messaging API, but it is only getting *wider*, and it is **not available in the UK, the EEA or Switzerland** — so for a UK account there is no official inbound path at all.
+
+That leaves three honest options:
+
+| Option | Reality |
+|---|---|
+| Paste the TikTok link into the Instagram DM | **Works today.** One inbox, both platforms — the resolver already handles TikTok URLs. |
+| A share-sheet shortcut that posts straight to the bot | Works, one tap, no clipboard. Worth building next. |
+| Unofficial account automation | Exists, violates TikTok's terms, and risks the dedicated account being banned. Not worth it for a tool that's meant to be quiet and reliable. |
+
+So a dedicated TikTok account can exist as a presence, but it cannot be a mailbox. The Instagram account is the mailbox, and TikTok links arrive through it.
+
+
 ## Benchmarks
 
 Measured on a **1 vCPU / 4 GB** box with no GPU — deliberately the worst case. Times are for a 59-second Reel and include download and conversion.
@@ -201,11 +245,10 @@ The goal is a single inbox: send a link, receive the words, on the phone you wer
 
 - [x] **Engine** — URL in, transcript out, on CPU, no key
 - [x] **Chat** — send a link to an assistant that has this installed and the transcript returns in the thread
-- [ ] **A dedicated Instagram account** — DM a Reel or TikTok link to its own profile and get the reply there
-- [ ] **TikTok share-sheet target**, so a link never touches the clipboard
+- [x] **Instagram DM server** — webhook, signature verification, dedupe, chunked replies (`reel2text-inbox`)
+- [ ] **Dedicated account live** — needs a Meta app to point the webhook at (see above)
+- [ ] **Share-sheet shortcut**, so a link never touches the clipboard
 - [ ] **Batch mode** over a saved-collection export
-
-The dedicated Instagram inbox needs an Instagram **Business or Creator** account linked to a Facebook Page and a Meta developer app. In dev mode it needs no App Review for your own account — the setup is a few steps, not an approval slog. TikTok exposes **no DM API** to third parties, which is exactly why the Instagram account is the right home for both: paste the TikTok link into the same DM and the same resolver handles it.
 
 
 ## License
