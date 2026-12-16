@@ -10,10 +10,10 @@
 
   <br>
 
-  **Paste a link. Get the words.**
+  **Send a Reel to your assistant. Get the words back in the chat.**
   <br>
-  One command that turns an Instagram Reel or TikTok into a transcript on your own machine —
-  no login, no credits, no rate limits, no third-party transcription site.
+  No transcript site, no copied links, no waiting room. The words come back
+  where you sent the link.
 </div>
 
 ---
@@ -31,6 +31,16 @@ You save a Reel because it has something worth keeping. Then getting the words o
 | **5** | Copy the text out and paste it wherever you actually wanted it | |
 | **6** | | Run one command — text lands in a file |
 | **Cost** | Free tier limits, then a subscription | £0 |
+
+## Where it came from
+
+> I had an issue this week which led me to build a tool called `reel2text`: I want to send Reels or TikToks to an account and get the transcript back, all in the chat, without needing another website tool. That's how most of my projects start. If something annoys me, I build the fix.
+
+## Two ways to use it
+
+**In a chat (what it's for).** Send the link to the assistant — Telegram, Discord, the desktop app, wherever it's reachable — and the transcript comes back in the same thread. No clipboard, no second site, no copy-paste into a chatbot. Works from a phone, which is where Reels are actually watched.
+
+**On the command line (what's underneath).** The engine is one command, and it's what the chat is calling.
 
 ```console
 $ reel2text https://www.instagram.com/reel/DMm0wR1Nyff/ --clean
@@ -187,13 +197,16 @@ Stated plainly, because knowing where a tool stops is part of using it.
 
 ## Roadmap
 
-The command line is layer one. Next is the inbox, so a Reel can be forwarded from a phone instead of pasted from a desktop.
+The goal is a single inbox: send a link, receive the words, on the phone you were already holding.
 
-- [ ] Instagram DM bot — send a Reel or TikTok link to an account, get the transcript back as a reply
-- [ ] TikTok share-sheet target, so a link never touches the clipboard
-- [ ] Batch mode over a saved-collection export
+- [x] **Engine** — URL in, transcript out, on CPU, no key
+- [x] **Chat** — send a link to an assistant that has this installed and the transcript returns in the thread
+- [ ] **A dedicated Instagram account** — DM a Reel or TikTok link to its own profile and get the reply there
+- [ ] **TikTok share-sheet target**, so a link never touches the clipboard
+- [ ] **Batch mode** over a saved-collection export
 
-TikTok links pasted *into the Instagram DM* solve the same problem TikToks have here: TikTok exposes no DM API to third parties, so the Instagram account becomes the single inbox for both.
+The dedicated Instagram inbox needs an Instagram **Business or Creator** account linked to a Facebook Page and a Meta developer app. In dev mode it needs no App Review for your own account — the setup is a few steps, not an approval slog. TikTok exposes **no DM API** to third parties, which is exactly why the Instagram account is the right home for both: paste the TikTok link into the same DM and the same resolver handles it.
+
 
 ## License
 
