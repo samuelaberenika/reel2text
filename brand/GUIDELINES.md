@@ -32,7 +32,8 @@ much — cut something instead.
 | Lockup, horizontal | 100 px wide | Headers, README, slides. |
 | Lockup, stacked | 64 px wide | Square and narrow spaces. |
 
-Below 16 px, use the favicon `.ico` — it is hand-checked at that size, not scaled.
+Below 16 px, use the favicon `.ico`, which is generated from the small-size cut
+rather than from the full mark.
 
 ## Clear space
 
@@ -81,4 +82,5 @@ re-typesetting it, or the spacing will drift.
 | `assets/icon-192.png`, `icon-512.png`, `maskable-512.png` | PWA / app icons |
 | `assets/head-snippet.html` | Drop-in `<head>` tags for the icon set |
 | `palette.json` | Colour and typeface values, machine-readable |
+| `brand-sheet.png` | One-page visual reference — sizes, reversed, small cut, lockups |
 | `presentation.html` | The delivery board |
