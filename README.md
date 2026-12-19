@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="brand/assets/app-icon.svg" alt="reel2text icon" width="96">
+  <img src="brand/approved/app-icon.svg" alt="reel2text icon" width="96">
   <br><br>
   <img src="assets/banner.svg" alt="reel2text — send a Reel or TikTok link, get the words back" width="100%">
 
