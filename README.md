@@ -3,7 +3,6 @@
 
   <br>
 
-  [![License: MIT](https://img.shields.io/badge/license-MIT-3FB950?style=flat-square)](LICENSE)
   [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB?style=flat-square&logo=python&logoColor=white)](#requirements)
   [![No API key needed](https://img.shields.io/badge/API%20key-not%20needed-58A6FF?style=flat-square)](#requirements)
   [![Runs on CPU](https://img.shields.io/badge/GPU-not%20required-D2A8FF?style=flat-square)](#benchmarks)
@@ -250,7 +249,3 @@ The goal is a single inbox: send a link, receive the words, on the phone you wer
 - [ ] **Share-sheet shortcut**, so a link never touches the clipboard
 - [ ] **Batch mode** over a saved-collection export
 
-
-## License
-
-[MIT](LICENSE) — do what you like with it.

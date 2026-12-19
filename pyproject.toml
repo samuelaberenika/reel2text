@@ -8,12 +8,10 @@ version = "1.0.0"
 description = "Turn Instagram Reels and TikToks into readable transcripts. No API keys for the transcription."
 readme = "README.md"
 requires-python = ">=3.9"
-license = { text = "MIT" }
 authors = [{ name = "Samuel Aberenika" }]
 keywords = ["transcription", "whisper", "instagram", "tiktok", "reels", "speech-to-text"]
 classifiers = [
   "Programming Language :: Python :: 3",
-  "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent",
   "Topic :: Multimedia :: Sound/Audio :: Speech",
 ]
