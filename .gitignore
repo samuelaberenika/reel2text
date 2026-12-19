@@ -17,3 +17,6 @@ a16k.wav
 # OS
 .DS_Store
 Thumbs.db
+
+# Test cache
+.pytest_cache/
