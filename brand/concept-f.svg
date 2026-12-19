@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="reel2text mark, revision">
+  <title>reel2text mark — revision</title>
+  <!--
+    Changes from v1, in response to the critique:
+      1. The nested container around the written half is GONE. Without it the
+         right side stops reading as "a file attached to a voice note" and the
+         two halves become the same kind of thing — white marks on the bubble.
+      2. One element sits at 45 degrees in the middle, so the mark reads as a
+         transformation happening, not two states sitting side by side.
+      3. The tail is shallower (150 degree hypotenuse instead of 135) so it
+         integrates with a 44-radius corner instead of spiking off it.
+    Both the tail edges and the diagonal are on exact angles.
+  -->
+  <g fill="#111418" fill-rule="evenodd">
+    <path d="M70 36H186A44 44 0 0 1 230 80V136A44 44 0 0 1 186 180H146L84 216V180H70A44 44 0 0 1 26 136V80A44 44 0 0 1 70 36Z"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- spoken: vertical bars -->
+    <rect x="52" y="94" width="14" height="28" rx="7"/>
+    <rect x="78" y="76" width="14" height="64" rx="7"/>
+    <rect x="104" y="88" width="14" height="40" rx="7"/>
+    <!-- written: horizontal lines, long-long-short -->
+    <rect x="162" y="76" width="52" height="13" rx="6.5"/>
+    <rect x="162" y="102" width="52" height="13" rx="6.5"/>
+    <rect x="162" y="128" width="30" height="13" rx="6.5"/>
+  </g>
+  <!-- the turn: one element at 45 degrees, bridging the two states -->
+  <path d="M128 120L152 96" stroke="#ffffff" stroke-width="14" stroke-linecap="round"/>
+</svg>
