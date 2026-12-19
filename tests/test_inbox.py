@@ -3,7 +3,15 @@
 import hashlib
 import hmac
 
-from reel2text.inbox import chunk_text, find_urls, verify_signature
+from reel2text.inbox import (
+    _load_ledger,
+    chunk_text,
+    delete_user_data,
+    find_urls,
+    is_deletion_request,
+    record_use,
+    verify_signature,
+)
 
 
 def test_finds_reel_and_tiktok_links():
@@ -70,3 +78,44 @@ def test_signature_rejects_tampering():
 
 def test_signature_open_when_no_secret_configured():
     assert verify_signature("", b"anything", None) is True
+
+
+# --- deletion, which the published data-deletion page promises ---------------
+
+def test_deletion_phrases_are_recognised():
+    for t in ["delete my data", "Delete My Data", "please remove my data now",
+              "can you forget me", "DELETE MY INFO"]:
+        assert is_deletion_request(t) is True
+
+
+def test_deletion_does_not_fire_on_a_normal_message():
+    for t in ["https://www.instagram.com/reel/ABC/", "hey what's up", "", None,
+              "delete this reel from my saved?"]:
+        assert is_deletion_request(t) is False
+
+
+def test_ledger_records_and_deletes(tmp_path):
+    out = str(tmp_path)
+    for stem in ("instagram-AAA", "instagram-BBB"):
+        (tmp_path / f"{stem}.txt").write_text("transcript")
+        (tmp_path / f"{stem}.json").write_text("{}")
+
+    record_use(out, "IGSID_1", ["instagram-AAA", "instagram-BBB"])
+    record_use(out, "IGSID_2", ["instagram-CCC"])   # never written to disk
+
+    assert (tmp_path / "instagram-AAA.txt").exists()
+    removed = delete_user_data(out, "IGSID_1")
+
+    assert removed == 4                            # two stems x two files
+    assert not (tmp_path / "instagram-AAA.txt").exists()
+    assert not (tmp_path / "instagram-BBB.json").exists()
+    assert "IGSID_1" not in _load_ledger(out)
+    assert "IGSID_2" in _load_ledger(out)          # only the asker is touched
+
+
+def test_delete_is_idempotent_and_safe_for_unknown_users(tmp_path):
+    out = str(tmp_path)
+    assert delete_user_data(out, "NEVER_SEEN") == 0
+    record_use(out, "X", ["instagram-ZZZ"])
+    assert delete_user_data(out, "X") == 0         # no files existed
+    assert delete_user_data(out, "X") == 0

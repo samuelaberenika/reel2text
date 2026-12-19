@@ -46,6 +46,69 @@ URL_RE = re.compile(
 MAX_CHARS = 950  # API limit is 1000; leave headroom
 SEEN: dict[str, float] = {}
 SEEN_LOCK = threading.Lock()
+LEDGER = "_ledger.json"
+DELETE_PHRASES = ("delete my data", "delete my info", "remove my data", "forget me")
+
+
+def _load_ledger(outdir: str) -> dict:
+    import json as _json
+    from pathlib import Path
+
+    p = Path(outdir) / LEDGER
+    if not p.exists():
+        return {}
+    try:
+        return _json.loads(p.read_text())
+    except Exception:
+        return {}
+
+
+def _save_ledger(outdir: str, data: dict) -> None:
+    import json as _json
+    from pathlib import Path
+
+    Path(outdir).mkdir(parents=True, exist_ok=True)
+    (Path(outdir) / LEDGER).write_text(_json.dumps(data, indent=2))
+
+
+def record_use(outdir: str, igsid: str, stems: list[str]) -> None:
+    """Remember which transcripts came from whose message, so deletion can work.
+
+    Without this the privacy page's promise is unkeepable: transcripts are saved
+    by video id, which cannot be traced back to the person who asked.
+    """
+    led = _load_ledger(outdir)
+    led.setdefault(igsid, [])
+    for s in stems:
+        if s and s not in led[igsid]:
+            led[igsid].append(s)
+    _save_ledger(outdir, led)
+
+
+def delete_user_data(outdir: str, igsid: str) -> int:
+    """Delete every stored transcript from this person. Returns files removed."""
+    from pathlib import Path
+
+    led = _load_ledger(outdir)
+    stems = led.get(igsid, [])
+    removed = 0
+    for stem in stems:
+        for ext in (".txt", ".md", ".json"):
+            f = Path(outdir) / f"{stem}{ext}"
+            if f.exists():
+                f.unlink()
+                removed += 1
+    led.pop(igsid, None)
+    _save_ledger(outdir, led)
+    with SEEN_LOCK:
+        for k in [k for k, _ in list(SEEN.items())]:
+            SEEN.pop(k, None)
+    return removed
+
+
+def is_deletion_request(text: str | None) -> bool:
+    t = (text or "").lower()
+    return any(p in t for p in DELETE_PHRASES)
 
 
 def log(msg: str) -> None:
@@ -163,6 +226,9 @@ def worker(jobs: "queue.Queue", cfg: dict) -> None:
             log(f"transcribing {len(urls)} link(s) for {igsid}")
             started = time.time()
             records = transcribe(urls, cfg["outdir"])
+            stems = [f"{r.get('platform')}-{r.get('id')}" for r in records if r.get("id")]
+            if stems:
+                record_use(cfg["outdir"], igsid, stems)
             replies = compose_replies(records)
             for msg in replies:
                 if cfg["dry_run"]:
@@ -234,6 +300,22 @@ def make_handler(cfg: dict, jobs: "queue.Queue"):
                     if seen_before(mid):
                         log(f"duplicate mid {mid}, ignoring")
                         continue
+
+                    # Deletion request — handles the promise on the data-deletion page.
+                    if is_deletion_request(text):
+                        n = delete_user_data(cfg["outdir"], igsid)
+                        log(f"deletion request from {igsid}: {n} file(s) removed")
+                        done = (
+                            "Done — everything stored from you has been deleted."
+                            if n
+                            else "Nothing was stored for you, so there was nothing to delete."
+                        )
+                        if cfg["dry_run"]:
+                            log(f"DRY RUN → {igsid}: {done}")
+                        else:
+                            send_message(igsid, done, cfg["token"], cfg["version"])
+                        continue
+
                     urls = find_urls(text)
                     if not urls:
                         log(f"no link in message from {igsid}")
