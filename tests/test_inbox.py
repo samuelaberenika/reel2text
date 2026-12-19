@@ -7,6 +7,7 @@ from reel2text.inbox import (
     MAX_CHARS,
     SUMMARY_OFFER,
     _load_ledger,
+    canonical_key,
     chunk_text,
     compose_replies,
     delete_user_data,
@@ -16,17 +17,20 @@ from reel2text.inbox import (
     is_summary_request,
     last_transcript,
     record_use,
+    to_paragraphs,
     verify_signature,
 )
 
 
-def test_short_transcript_and_offer_travel_in_one_message():
-    """The real case: a 962-character transcript was split in two by a 950 cap."""
-    body = "a" * 962
+def test_transcript_is_one_message_and_offer_follows():
+    """The real bug: a 959-character transcript arrived as two messages."""
+    body = ("This is a sentence. " * 48).strip()
     msgs = compose_replies([{"quality": "ok", "text": body}])
-    assert len(msgs) == 1, f"expected one message, got {len(msgs)}"
-    assert msgs[0].endswith(SUMMARY_OFFER.strip())
-    assert len(msgs[0]) <= MAX_CHARS
+    assert msgs[-1] == SUMMARY_OFFER, "the offer must be its own final message"
+    transcript = msgs[:-1]
+    assert len(transcript) == 1, f"expected one transcript message, got {len(transcript)}"
+    assert "\n\n" in transcript[0], "long text should break into paragraphs, not messages"
+    assert all(len(m) <= MAX_CHARS for m in msgs)
 
 
 def test_nothing_sent_exceeds_the_api_cap():
@@ -35,10 +39,10 @@ def test_nothing_sent_exceeds_the_api_cap():
             assert len(msg) <= MAX_CHARS
 
 
-def test_long_transcript_splits_and_offer_rides_the_last_chunk():
+def test_long_transcript_splits_but_offer_stays_its_own_message():
     msgs = compose_replies([{"quality": "ok", "text": "Sentence. " * 200}])
-    assert len(msgs) >= 2
-    assert msgs[-1].endswith(SUMMARY_OFFER.strip())
+    assert len(msgs) >= 3, "several transcript chunks, then the offer"
+    assert msgs[-1] == SUMMARY_OFFER
     assert all(len(m) <= MAX_CHARS for m in msgs)
 
 
@@ -51,6 +55,42 @@ def test_no_offer_when_nothing_was_transcribed():
 def test_polished_body_is_preferred_over_raw():
     msgs = compose_replies([{"quality": "ok", "text": "raw words", "polished": "Clean words."}])
     assert msgs[0].startswith("Clean words.")
+
+
+def test_same_reel_under_two_urls_counts_once():
+    """The duplicate: text carries /reel/X, the attachment carries /share/reel/X."""
+    msg = {
+        "text": "look https://www.instagram.com/reel/ABC123/",
+        "attachments": [
+            {"type": "share", "payload": {"url": "https://www.instagram.com/share/reel/ABC123/"}}
+        ],
+    }
+    assert find_urls_in_message(msg) == ["https://www.instagram.com/reel/ABC123"]
+
+
+def test_two_genuinely_different_reels_are_both_kept():
+    msg = {"text": "https://www.instagram.com/reel/AAA/ and https://www.instagram.com/reel/BBB/"}
+    assert len(find_urls_in_message(msg)) == 2
+
+
+def test_canonical_key_sees_through_url_form():
+    assert canonical_key("https://www.instagram.com/reel/ABC/") == canonical_key(
+        "https://www.instagram.com/share/reel/ABC/"
+    )
+    assert canonical_key("https://www.instagram.com/p/XYZ/") == "ig:xyz"
+    assert canonical_key("https://www.tiktok.com/@u/video/7568") == "tt:7568"
+    assert canonical_key("https://vm.tiktok.com/ZSabc/") == "tt:zsabc"
+
+
+def test_to_paragraphs_groups_sentences():
+    out = to_paragraphs("One. Two. Three. Four. Five. Six. Seven.")
+    assert out.startswith("One. Two. Three.")
+    assert out.count("\n\n") == 2
+
+
+def test_to_paragraphs_leaves_existing_breaks_alone():
+    already = "First para.\n\nSecond para."
+    assert to_paragraphs(already) == already
 
 
 def test_summary_request_detection():

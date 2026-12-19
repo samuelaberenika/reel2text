@@ -17,9 +17,11 @@ Design notes that matter:
   * Meta retries any webhook it doesn't see a 200 for within a few seconds, so
     the handler acknowledges immediately and transcribes on a worker thread.
   * Replies are capped at 1000 characters by the API — verified against the live
-    API, not assumed. The transcript is budgeted against the summary offer so the
-    two share ONE message; only a genuinely long transcript spills over.
-  * A reply of just "summary" summarises the last transcript that person sent in.
+    API, not assumed. A transcript that fits goes as ONE message, broken into
+    paragraphs rather than split across messages; only a transcript genuinely over
+    the cap spills into a second.
+  * One link returns three messages: an acknowledgement, the transcript, then the
+    offer of a summary. Saying "summary" summarises the last transcript.
   * Duplicate message ids are dropped — Meta redelivers events.
 """
 
@@ -58,10 +60,12 @@ URL_RE = re.compile(
 # transcript over 950 into two messages, which is exactly what happened to a
 # 962-character one.
 MAX_CHARS = 1000
-SUMMARY_OFFER = "\n\nReply SUMMARY for a summary."
+# Sent the moment a link arrives so the wait is never silent — transcribing takes
+# one to three minutes.
+ACK = "Working on the transcript — I'll send it here shortly."
+# Its own final message, so the transcript itself stays clean.
+SUMMARY_OFFER = "Reply SUMMARY and I'll send you the key points."
 SUMMARY_PHRASES = ("summary", "summarise", "summarize", "tldr", "tl;dr", "recap")
-# The transcript is budgeted against the offer so both travel in ONE message.
-TRANSCRIPT_BUDGET = MAX_CHARS - len(SUMMARY_OFFER)
 SEEN: dict[str, float] = {}
 SEEN_LOCK = threading.Lock()
 LEDGER = "_ledger.json"
@@ -180,6 +184,26 @@ def find_urls(text: str | None) -> list[str]:
     return out
 
 
+def canonical_key(url: str) -> str:
+    """The video's identity, not the URL's text.
+
+    The same Reel reaches us as `instagram.com/reel/X` in the message text and
+    `instagram.com/share/reel/X` in the shared attachment — different strings for
+    one video. Deduping on the string transcribed it twice; dedupe on the post id.
+    """
+    u = url.lower()
+    m = re.search(r"instagram\.com/(?:share/)?(?:reel|reels|p|tv)/([a-z0-9_-]+)", u)
+    if m:
+        return "ig:" + m.group(1)
+    m = re.search(r"tiktok\.com/@[^/]+/video/(\d+)", u)
+    if m:
+        return "tt:" + m.group(1)
+    m = re.search(r"tiktok\.com/(?:t/)?([a-z0-9]+)", u)
+    if m:
+        return "tt:" + m.group(1)
+    return "raw:" + u
+
+
 def find_urls_in_message(msg: dict) -> list[str]:
     """URLs from the message text AND from shared attachments.
 
@@ -197,9 +221,12 @@ def find_urls_in_message(msg: dict) -> list[str]:
                 candidates.append(value)
 
     urls: list[str] = []
+    seen: set[str] = set()
     for chunk in candidates:
         for url in find_urls(chunk):
-            if url not in urls:
+            key = canonical_key(url)
+            if key not in seen:  # same video under two different URLs counts once
+                seen.add(key)
                 urls.append(url)
     return urls
 
@@ -244,7 +271,7 @@ def transcribe(urls: list[str], outdir: str) -> list[dict]:
 
 
 def compose_replies(records: list[dict]) -> list[str]:
-    """Turn engine records into chat messages, chunked under the API limit."""
+    """The transcript, then the summary offer as its own final message."""
     if not records:
         return ["Couldn't transcribe that one — the link may be private or the video has no speech."]
 
@@ -259,17 +286,13 @@ def compose_replies(records: list[dict]) -> list[str]:
             messages.append("That one came back empty — try it again and I'll re-run it.")
             continue
         prefix = "⚠️ low confidence, likely music — here's what it caught:\n\n" if rec.get("quality") == "low_confidence" else ""
-        full = prefix + body
         transcribed = True
-        # Budgeted against the offer, so the offer always fits on the last chunk.
-        for chunk in chunk_text(full, TRANSCRIPT_BUDGET):
-            messages.append(chunk)
+        # Paragraphs, not extra messages: one transcript is one message unless it
+        # genuinely cannot fit under the API's cap.
+        messages.extend(chunk_text(prefix + to_paragraphs(body), MAX_CHARS))
 
-    if transcribed and messages:
-        if len(messages[-1]) + len(SUMMARY_OFFER) <= MAX_CHARS:
-            messages[-1] += SUMMARY_OFFER
-        else:
-            messages.append(SUMMARY_OFFER.strip())
+    if transcribed:
+        messages.append(SUMMARY_OFFER)  # its own final message
     return messages
 
 
@@ -289,23 +312,63 @@ def compose_summary(outdir: str, igsid: str) -> list[str]:
     return chunk_text(summary, MAX_CHARS)
 
 
+def to_paragraphs(text: str, per_para: int = 3) -> str:
+    """Group sentences into short paragraphs.
+
+    A transcript as one wall of text is hard to read, and the right fix is
+    paragraphs — not extra DM messages.
+    """
+    text = (text or "").strip()
+    if not text or "\n\n" in text:  # the clean-up step already paragraph-breaks it
+        return text
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
+    return "\n\n".join(
+        " ".join(sentences[i:i + per_para]) for i in range(0, len(sentences), per_para)
+    )
+
+
+def _slice_block(block: str, limit: int) -> list[str]:
+    """One paragraph too long to send whole: cut on sentences, hard-cutting a run
+    that has no sentence break at all."""
+    out: list[str] = []
+    cur = ""
+    for sentence in re.split(r"(?<=[.!?])\s+", block):
+        while len(sentence) > limit:
+            out.append(sentence[:limit])
+            sentence = sentence[limit:]
+        if not cur:
+            cur = sentence
+        elif len(cur) + 1 + len(sentence) <= limit:
+            cur = f"{cur} {sentence}"
+        else:
+            out.append(cur)
+            cur = sentence
+    if cur:
+        out.append(cur)
+    return [piece for piece in out if piece]
+
+
 def chunk_text(text: str, limit: int) -> list[str]:
-    """Split on sentence boundaries where possible, never mid-word."""
+    """Split under `limit`, preferring paragraph breaks, then sentence breaks.
+
+    Only a transcript that genuinely cannot fit is ever split — see MAX_CHARS.
+    """
+    text = text or ""
     if len(text) <= limit:
         return [text]
-    chunks, cur = [], ""
-    for sentence in re.split(r"(?<=[.!?])\s+", text):
-        while len(sentence) > limit:
-            head, sentence = sentence[:limit], sentence[limit:]
-            if cur:
-                chunks.append(cur)
-                cur = ""
-            chunks.append(head)
-        if len(cur) + len(sentence) + 1 > limit:
-            chunks.append(cur)
-            cur = sentence
-        else:
-            cur = f"{cur} {sentence}".strip()
+
+    chunks: list[str] = []
+    cur = ""
+    for para in [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]:
+        pieces = [para] if len(para) <= limit else _slice_block(para, limit)
+        for piece in pieces:
+            joined = f"{cur}\n\n{piece}" if cur else piece
+            if len(joined) <= limit:
+                cur = joined
+            else:
+                if cur:
+                    chunks.append(cur)
+                cur = piece
     if cur:
         chunks.append(cur)
     return chunks
@@ -477,8 +540,13 @@ def make_handler(cfg: dict, jobs: "queue.Queue"):
                         else:
                             send_message(igsid, hello, cfg)
                         continue
-                    # Deliberately no "on it" acknowledgement: one link returns exactly
-                    # one message, the transcript.
+                    # Acknowledge straight away — transcribing takes one to three
+                    # minutes, and silence reads as broken. One link returns three
+                    # messages: this, the transcript, then the summary offer.
+                    if cfg["dry_run"]:
+                        log(f"DRY RUN ack → {igsid}: {ACK}")
+                    else:
+                        send_message(igsid, ACK, cfg)
                     jobs.put((igsid, urls, mid))
 
     return Handler

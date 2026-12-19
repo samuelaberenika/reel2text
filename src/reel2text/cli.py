@@ -210,12 +210,17 @@ def polish(text: str, title: str = "") -> str:
 
 SUMMARY_PROMPT = """You summarise transcripts of short design and web-development videos.
 
+Output exactly two parts, in this order, and nothing else:
+
+1. A short prose summary of 2 to 3 sentences: what the video is about and the
+   single most useful thing it teaches.
+2. Then 3 to 6 bullets, each one a concrete point, technique, tool name or number
+   the speaker actually gave. Begin each bullet with "- ".
+
 Rules:
-- Open with one sentence carrying the single most useful takeaway.
-- Then 3 to 5 short bullets, each a concrete point or action the speaker gave.
-- Keep the specific tool names, techniques and numbers the speaker used.
-- No preamble, no headings, no closing line, no offer to help further.
-- Plain text only, and keep the whole reply under 600 characters."""
+- No headings, no preamble, no closing line, no offer to help further.
+- Do not invent anything the speaker did not say.
+- Plain text only, and keep the whole reply under 900 characters."""
 
 
 def summarise(text: str, title: str = "") -> str:
