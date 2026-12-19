@@ -1,0 +1,56 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  body { margin:0; font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color:#111418; background:#f3f3f3; }
+  section { padding:22px 30px 26px; border-bottom:1px solid #e3e3e3; }
+  .lbl { font-size:10.5px; letter-spacing:.17em; text-transform:uppercase; color:#8a9099; margin-bottom:18px; }
+  .row { display:flex; align-items:flex-end; gap:26px; flex-wrap:wrap; }
+  .cell { text-align:center; } .cell img { display:block; margin:0 auto 6px; }
+  .cell span { font-size:10.5px; color:#8a9099; }
+  .boxes { display:flex; }
+  .boxes > div { padding:26px 30px; text-align:center; }
+  .compare { display:flex; gap:30px; align-items:flex-start; }
+  .tab { background:#dfe3e8; border-radius:9px 9px 0 0; padding:8px 16px 10px; display:inline-flex;
+         align-items:center; gap:9px; font-size:12.5px; color:#333; margin-left:70px; }
+  .tab img { width:16px; height:16px; display:block; }
+  .chrome { background:#fff; border-radius:10px; padding:0 0 8px; box-shadow:0 1px 4px rgba(0,0,0,.12); }
+</style></head><body>
+
+<section>
+  <div class="lbl">App icon at shipped sizes — every one cut from the same vector file</div>
+  <div class="row">
+    <div class="cell"><img src="approved/app-icon.svg" width="160"><span>160</span></div>
+    <div class="cell"><img src="approved/app-icon.svg" width="120"><span>120</span></div>
+    <div class="cell"><img src="approved/app-icon.svg" width="76"><span>76</span></div>
+    <div class="cell"><img src="approved/app-icon.svg" width="60"><span>60</span></div>
+    <div class="cell"><img src="approved/app-icon.svg" width="40"><span>40</span></div>
+    <div class="cell"><img src="approved/app-icon.svg" width="32"><span>32</span></div>
+    <div class="cell"><img src="approved/app-icon.svg" width="16"><span>16</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="lbl">One colour — the marks are real holes, so the background shows through</div>
+  <div class="boxes">
+    <div style="background:#fff"><img src="approved/symbol-mono.svg" width="130"><br><br>ink on white</div>
+    <div style="background:#111418;color:#e8e8e8"><img src="approved/symbol-white.svg" width="130"><br><br>white on ink</div>
+    <div style="background:#8a8f96"><img src="approved/symbol-white.svg" width="130"><br><br>white on grey</div>
+    <div style="background:#2b6cb0"><img src="approved/symbol-white.svg" width="130"><br><br>white on colour</div>
+  </div>
+</section>
+
+<section>
+  <div class="lbl">Approved raster (left) vs the vector rebuild (right)</div>
+  <div class="compare">
+    <img src="approved/_source-crop.png" width="300">
+    <img src="approved/app-icon.svg" width="300">
+  </div>
+</section>
+
+<section>
+  <div class="lbl">In a browser tab</div>
+  <div class="chrome">
+    <div class="tab"><img src="approved/favicon-32.png">reel2text · GitHub</div>
+  </div>
+</section>
+
+</body></html>
