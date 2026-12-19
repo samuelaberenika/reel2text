@@ -208,6 +208,50 @@ def polish(text: str, title: str = "") -> str:
         return ""
 
 
+SUMMARY_PROMPT = """You summarise transcripts of short design and web-development videos.
+
+Rules:
+- Open with one sentence carrying the single most useful takeaway.
+- Then 3 to 5 short bullets, each a concrete point or action the speaker gave.
+- Keep the specific tool names, techniques and numbers the speaker used.
+- No preamble, no headings, no closing line, no offer to help further.
+- Plain text only, and keep the whole reply under 600 characters."""
+
+
+def summarise(text: str, title: str = "") -> str:
+    """A short takeaway summary of a transcript. Returns "" if unavailable."""
+    cfg = _llm_config()
+    if not cfg or not text.strip():
+        return ""
+    import urllib.request
+
+    base, key, model = cfg
+    user = f"Video title: {title}\n\nTranscript:\n{text}" if title else f"Transcript:\n{text}"
+    body = json.dumps(
+        {
+            "model": model,
+            "messages": [
+                {"role": "system", "content": SUMMARY_PROMPT},
+                {"role": "user", "content": user},
+            ],
+            "max_tokens": 500,
+            "temperature": 0.3,
+        }
+    ).encode()
+    req = urllib.request.Request(
+        base + "/chat/completions",
+        data=body,
+        headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            data = json.loads(r.read())
+        return (data["choices"][0]["message"].get("content") or "").strip()
+    except Exception as e:
+        print(f"  note: summary skipped ({type(e).__name__})", file=sys.stderr)
+        return ""
+
+
 def handle(url: str, model_name: str, outdir: Path, do_clean: bool, cookies_from: str | None, language: str = "en") -> dict:
     t0 = time.time()
     ytdlp = find_ytdlp()

@@ -16,8 +16,10 @@ Environment:
 Design notes that matter:
   * Meta retries any webhook it doesn't see a 200 for within a few seconds, so
     the handler acknowledges immediately and transcribes on a worker thread.
-  * Replies are capped at 1000 characters by the API; long transcripts are
-    chunked into consecutive messages.
+  * Replies are capped at 1000 characters by the API — verified against the live
+    API, not assumed. The transcript is budgeted against the summary offer so the
+    two share ONE message; only a genuinely long transcript spills over.
+  * A reply of just "summary" summarises the last transcript that person sent in.
   * Duplicate message ids are dropped — Meta redelivers events.
 """
 
@@ -39,11 +41,27 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 URL_RE = re.compile(
-    r"https?://(?:www\.)?(?:instagram\.com/(?:reel|reels|p)/[A-Za-z0-9_-]+|tiktok\.com/@[^\s/]+/video/\d+|vm\.tiktok\.com/[A-Za-z0-9]+)",
+    r"https?://(?:www\.|m\.)?(?:"
+    # Instagram: posts, reels, TV, and the /share/ form the app's own share sheet makes
+    r"instagram\.com/(?:reel|reels|p|tv|share)/[A-Za-z0-9_/-]+"
+    # TikTok: the vt. and vm. shorteners the app's share sheet produces
+    r"|(?:vt|vm)\.tiktok\.com/[A-Za-z0-9]+"
+    # TikTok: canonical /@user/video/ID and the /t/ short form
+    r"|tiktok\.com/[A-Za-z0-9_@./-]+"
+    r")",
     re.IGNORECASE,
 )
 
-MAX_CHARS = 950  # API limit is 1000; leave headroom
+# Meta's cap is 1000 characters per message. Verified against the live API, which
+# rejects 1100 with "(#100) The length of the message sent is over 1,000
+# characters". There is no headroom to leave — and the old 950 silently split any
+# transcript over 950 into two messages, which is exactly what happened to a
+# 962-character one.
+MAX_CHARS = 1000
+SUMMARY_OFFER = "\n\nReply SUMMARY for a summary."
+SUMMARY_PHRASES = ("summary", "summarise", "summarize", "tldr", "tl;dr", "recap")
+# The transcript is budgeted against the offer so both travel in ONE message.
+TRANSCRIPT_BUDGET = MAX_CHARS - len(SUMMARY_OFFER)
 SEEN: dict[str, float] = {}
 SEEN_LOCK = threading.Lock()
 LEDGER = "_ledger.json"
@@ -111,6 +129,41 @@ def is_deletion_request(text: str | None) -> bool:
     return any(p in t for p in DELETE_PHRASES)
 
 
+def is_summary_request(text: str | None) -> bool:
+    """True when the message asks for a summary rather than carrying a link.
+
+    Length-guarded: a real request is a word or two, so a long message that merely
+    mentions the word "summary" in passing is not treated as one.
+    """
+    t = (text or "").strip().lower()
+    if not t or len(t) > 60:
+        return False
+    return any(p in t for p in SUMMARY_PHRASES)
+
+
+def last_transcript(outdir: str, igsid: str) -> tuple[str, str] | None:
+    """(stem, text) of this person's most recent stored transcript, or None.
+
+    Reads the ledger that deletion already maintains, so there is one record of
+    what a person has stored rather than two that can drift apart.
+    """
+    from pathlib import Path
+
+    led = _load_ledger(outdir)
+    for stem in reversed(led.get(igsid) or []):
+        for ext in (".md", ".txt"):  # .md holds the cleaned prose when there is any
+            p = Path(outdir) / f"{stem}{ext}"
+            if not p.exists():
+                continue
+            try:
+                body = p.read_text().strip()
+            except OSError:
+                continue
+            if body:
+                return stem, body
+    return None
+
+
 def log(msg: str) -> None:
     print(f"[{time.strftime('%H:%M:%S')}] {msg}", file=sys.stderr, flush=True)
 
@@ -119,10 +172,36 @@ def find_urls(text: str | None) -> list[str]:
     """Every Reel / TikTok link in a message, de-duplicated, order preserved."""
     out: list[str] = []
     for m in URL_RE.finditer(text or ""):
-        url = m.group(0).rstrip(".,)")
+        # One canonical form. The resolver normalises away a trailing slash, so drop
+        # it here too — otherwise the same link dedupes as two different URLs.
+        url = m.group(0).rstrip("/.,)")
         if url not in out:
             out.append(url)
     return out
+
+
+def find_urls_in_message(msg: dict) -> list[str]:
+    """URLs from the message text AND from shared attachments.
+
+    Sharing a Reel into a DM sends an *attachment*, not a text URL — the link
+    arrives in attachments[].payload.url. Reading only message.text misses the
+    single most natural way someone sends a Reel to a bot, which is exactly how
+    the first real attempt here failed.
+    """
+    candidates = [msg.get("text") or ""]
+    for att in msg.get("attachments") or []:
+        payload = att.get("payload") or {}
+        for key in ("url", "story_url", "media_url", "target_url", "src"):
+            value = payload.get(key)
+            if isinstance(value, str) and value:
+                candidates.append(value)
+
+    urls: list[str] = []
+    for chunk in candidates:
+        for url in find_urls(chunk):
+            if url not in urls:
+                urls.append(url)
+    return urls
 
 
 def seen_before(mid: str) -> bool:
@@ -170,6 +249,7 @@ def compose_replies(records: list[dict]) -> list[str]:
         return ["Couldn't transcribe that one — the link may be private or the video has no speech."]
 
     messages: list[str] = []
+    transcribed = False
     for rec in records:
         if rec.get("quality") == "no_speech":
             messages.append("That one has no speech in it — looks like music or text only, so there's nothing to transcribe.")
@@ -180,9 +260,33 @@ def compose_replies(records: list[dict]) -> list[str]:
             continue
         prefix = "⚠️ low confidence, likely music — here's what it caught:\n\n" if rec.get("quality") == "low_confidence" else ""
         full = prefix + body
-        for chunk in chunk_text(full, MAX_CHARS):
+        transcribed = True
+        # Budgeted against the offer, so the offer always fits on the last chunk.
+        for chunk in chunk_text(full, TRANSCRIPT_BUDGET):
             messages.append(chunk)
+
+    if transcribed and messages:
+        if len(messages[-1]) + len(SUMMARY_OFFER) <= MAX_CHARS:
+            messages[-1] += SUMMARY_OFFER
+        else:
+            messages.append(SUMMARY_OFFER.strip())
     return messages
+
+
+def compose_summary(outdir: str, igsid: str) -> list[str]:
+    """Summarise this person's most recent transcript, on request."""
+    found = last_transcript(outdir, igsid)
+    if not found:
+        return ["I've not got a transcript from you yet — send me a Reel or a TikTok link first."]
+
+    stem, body = found
+    from reel2text.cli import summarise  # lazy: keeps server start-up off the engine
+
+    log(f"summarising {stem} for {igsid}")
+    summary = summarise(body, title=stem)
+    if not summary:
+        return ["I couldn't put a summary together just now — give it another go in a moment."]
+    return chunk_text(summary, MAX_CHARS)
 
 
 def chunk_text(text: str, limit: int) -> list[str]:
@@ -207,15 +311,33 @@ def chunk_text(text: str, limit: int) -> list[str]:
     return chunks
 
 
-def send_message(igsid: str, text: str, token: str, version: str) -> bool:
+def send_message(igsid: str, text: str, cfg: dict) -> bool:
+    """Send a DM.
+
+    Host and recipient differ by API setup. On the Instagram API with Unified
+    Login (what this app uses) the host is graph.facebook.com and you address the
+    Instagram professional account by its numeric ID — `/me` there means the
+    business integration system user, not the Instagram account, so it will not
+    work. On the legacy Instagram Login route it is graph.instagram.com with /me.
+    """
     body = json.dumps({"recipient": {"id": igsid}, "message": {"text": text}}).encode()
-    url = f"https://graph.instagram.com/{version}/me/messages?access_token={urllib.parse.quote(token)}"
+    url = (
+        f"https://{cfg['host']}/{cfg['version']}/{cfg['user_id']}/messages"
+        f"?access_token={urllib.parse.quote(cfg['token'])}"
+    )
     req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             return 200 <= r.status < 300
     except Exception as e:
-        log(f"send failed: {type(e).__name__}: {getattr(e, 'read', lambda: b'')()[:200]!r}")
+        detail = ""
+        reader = getattr(e, "read", None)  # HTTPError carries the API's own message
+        if callable(reader):
+            try:
+                detail = reader()[:300].decode()
+            except Exception:
+                pass
+        log(f"send failed: {type(e).__name__}: {e} {detail}")
         return False
 
 
@@ -223,18 +345,21 @@ def worker(jobs: "queue.Queue", cfg: dict) -> None:
     while True:
         igsid, urls, mid = jobs.get()
         try:
-            log(f"transcribing {len(urls)} link(s) for {igsid}")
             started = time.time()
-            records = transcribe(urls, cfg["outdir"])
-            stems = [f"{r.get('platform')}-{r.get('id')}" for r in records if r.get("id")]
-            if stems:
-                record_use(cfg["outdir"], igsid, stems)
-            replies = compose_replies(records)
+            if urls is None:
+                replies = compose_summary(cfg["outdir"], igsid)
+            else:
+                log(f"transcribing {len(urls)} link(s) for {igsid}")
+                records = transcribe(urls, cfg["outdir"])
+                stems = [f"{r.get('platform')}-{r.get('id')}" for r in records if r.get("id")]
+                if stems:
+                    record_use(cfg["outdir"], igsid, stems)
+                replies = compose_replies(records)
             for msg in replies:
                 if cfg["dry_run"]:
                     log(f"DRY RUN → {igsid}:\n{msg}\n")
                 else:
-                    send_message(igsid, msg, cfg["token"], cfg["version"])
+                    send_message(igsid, msg, cfg)
             log(f"done in {time.time() - started:.0f}s ({len(replies)} message(s))")
         except Exception as e:
             log(f"job failed: {type(e).__name__}: {e}")
@@ -279,15 +404,31 @@ def make_handler(cfg: dict, jobs: "queue.Queue"):
                 self._reply(403)
                 return
 
+            # Log every authenticated arrival. Without this, a payload we cannot
+            # parse leaves no trace at all and "arrived and was ignored" is
+            # indistinguishable from "never arrived" — which is exactly the
+            # ambiguity Meta's own Test button creates, since a test payload uses
+            # a different envelope ({"sample": {...}}) from a real event.
+            log(f"webhook POST received ({len(body)} bytes)")
+
             # Acknowledge first — Meta retries anything slow, and transcription is slow.
             self._reply(200, b"EVENT_RECEIVED")
 
             try:
                 payload = json.loads(body)
             except json.JSONDecodeError:
+                log("  payload was not valid JSON")
                 return
 
-            for entry in payload.get("entry") or []:
+            entries = payload.get("entry") or []
+            msg_count = sum(len(e.get("messaging") or []) for e in entries)
+            log(f"  shape: keys={list(payload)} entries={len(entries)} messaging_events={msg_count}")
+            if not entries:
+                log("  no 'entry' key — Meta's Test button sends a different envelope "
+                    "from a real message event. Nothing to do.")
+                return
+
+            for entry in entries:
                 for event in entry.get("messaging") or []:
                     msg = event.get("message") or {}
                     if msg.get("is_echo"):
@@ -313,24 +454,32 @@ def make_handler(cfg: dict, jobs: "queue.Queue"):
                         if cfg["dry_run"]:
                             log(f"DRY RUN → {igsid}: {done}")
                         else:
-                            send_message(igsid, done, cfg["token"], cfg["version"])
+                            send_message(igsid, done, cfg)
                         continue
 
-                    urls = find_urls(text)
+                    urls = find_urls_in_message(msg)
                     if not urls:
-                        log(f"no link in message from {igsid}")
-                        hello = "Send me an Instagram Reel or TikTok link and I'll send the transcript back here."
+                        # A link and a summary request are mutually exclusive — a
+                        # message carrying a link is a transcribe request.
+                        if is_summary_request(text):
+                            jobs.put((igsid, None, mid))
+                            continue
+                        atts = [a.get("type") for a in (msg.get("attachments") or [])]
+                        detail = f" (attachments: {atts})" if atts else " (text only)"
+                        log(f"no link in message from {igsid}{detail}")
+                        if atts and not text:
+                            log("  unhandled attachment type — if this is a shared Reel, the URL "
+                                "is under a payload key we do not read yet")
+                        hello = ("Send me an Instagram Reel or TikTok link and I'll send the transcript "
+                                 "back here. Say SUMMARY afterwards for the key points.")
                         if cfg["dry_run"]:
                             log(f"DRY RUN → {igsid}: {hello}")
                         else:
-                            send_message(igsid, hello, cfg["token"], cfg["version"])
+                            send_message(igsid, hello, cfg)
                         continue
+                    # Deliberately no "on it" acknowledgement: one link returns exactly
+                    # one message, the transcript.
                     jobs.put((igsid, urls, mid))
-                    ack = "On it — give me a minute."
-                    if cfg["dry_run"]:
-                        log(f"DRY RUN ack → {igsid}: {ack}")
-                    else:
-                        send_message(igsid, ack, cfg["token"], cfg["version"])
 
     return Handler
 
@@ -342,17 +491,35 @@ def main() -> None:
     ap.add_argument("--dry-run", action="store_true", help="print replies instead of sending them")
     a = ap.parse_args()
 
+    # A placeholder is not a secret. The template ships with PASTE_..._HERE in
+    # this slot, and treating that as a real value made the server HMAC every
+    # incoming webhook against the literal placeholder text — rejecting all of
+    # them with 403 while looking configured. Anything PASTE_* is "unset".
+    raw_secret = os.environ.get("IG_APP_SECRET", "")
+    secret = "" if (not raw_secret or raw_secret.upper().startswith("PASTE_")) else raw_secret
+
     cfg = {
-        "secret": os.environ.get("IG_APP_SECRET", ""),
+        "secret": secret,
         "verify_token": os.environ.get("IG_WEBHOOK_VERIFY_TOKEN", "reel2text"),
         "token": os.environ.get("IG_ACCESS_TOKEN", ""),
         "version": os.environ.get("IG_API_VERSION", "v23.0"),
+        # Unified Login: graph.facebook.com + the numeric Instagram account ID.
+        # Legacy Instagram Login would be graph.instagram.com + "me".
+        "host": os.environ.get("IG_API_HOST", "graph.facebook.com"),
+        "user_id": os.environ.get("IG_USER_ID", ""),
         "outdir": a.out,
         "dry_run": a.dry_run,
     }
-    if not cfg["dry_run"] and not cfg["token"]:
-        print("error: IG_ACCESS_TOKEN is required unless --dry-run", file=sys.stderr)
-        raise SystemExit(1)
+    if not cfg["dry_run"]:
+        missing = [k for k in ("token", "user_id") if not cfg[k]]
+        if missing:
+            names = {"token": "IG_ACCESS_TOKEN", "user_id": "IG_USER_ID"}
+            print(
+                "error: missing " + ", ".join(names[m] for m in missing)
+                + " (or pass --dry-run)",
+                file=sys.stderr,
+            )
+            raise SystemExit(1)
 
     jobs: "queue.Queue" = queue.Queue()
     for _ in range(1):  # one worker: whisper already saturates the CPU
@@ -360,6 +527,11 @@ def main() -> None:
 
     server = ThreadingHTTPServer(("0.0.0.0", a.port), make_handler(cfg, jobs))
     log(f"listening on :{a.port}{' (dry run)' if cfg['dry_run'] else ''}")
+    if cfg["secret"]:
+        log("webhook signatures: verified against the configured app secret")
+    else:
+        log("WARNING: no app secret set — webhook signatures are NOT verified. "
+            "Any request to this URL will be processed. Set IG_APP_SECRET.")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

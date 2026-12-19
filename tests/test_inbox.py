@@ -4,14 +4,118 @@ import hashlib
 import hmac
 
 from reel2text.inbox import (
+    MAX_CHARS,
+    SUMMARY_OFFER,
     _load_ledger,
     chunk_text,
+    compose_replies,
     delete_user_data,
     find_urls,
+    find_urls_in_message,
     is_deletion_request,
+    is_summary_request,
+    last_transcript,
     record_use,
     verify_signature,
 )
+
+
+def test_short_transcript_and_offer_travel_in_one_message():
+    """The real case: a 962-character transcript was split in two by a 950 cap."""
+    body = "a" * 962
+    msgs = compose_replies([{"quality": "ok", "text": body}])
+    assert len(msgs) == 1, f"expected one message, got {len(msgs)}"
+    assert msgs[0].endswith(SUMMARY_OFFER.strip())
+    assert len(msgs[0]) <= MAX_CHARS
+
+
+def test_nothing_sent_exceeds_the_api_cap():
+    for body in ("a" * 962, "Sentence. " * 200, "a" * 4000):
+        for msg in compose_replies([{"quality": "ok", "text": body}]):
+            assert len(msg) <= MAX_CHARS
+
+
+def test_long_transcript_splits_and_offer_rides_the_last_chunk():
+    msgs = compose_replies([{"quality": "ok", "text": "Sentence. " * 200}])
+    assert len(msgs) >= 2
+    assert msgs[-1].endswith(SUMMARY_OFFER.strip())
+    assert all(len(m) <= MAX_CHARS for m in msgs)
+
+
+def test_no_offer_when_nothing_was_transcribed():
+    msgs = compose_replies([{"quality": "no_speech"}])
+    assert len(msgs) == 1
+    assert "summary" not in msgs[0].lower()
+
+
+def test_polished_body_is_preferred_over_raw():
+    msgs = compose_replies([{"quality": "ok", "text": "raw words", "polished": "Clean words."}])
+    assert msgs[0].startswith("Clean words.")
+
+
+def test_summary_request_detection():
+    assert is_summary_request("summary")
+    assert is_summary_request("Summarise please")
+    assert is_summary_request("  TL;DR  ")
+    assert not is_summary_request("")
+    assert not is_summary_request(None)
+    assert not is_summary_request("https://www.instagram.com/reel/ABC/")
+    # A long message that merely mentions the word is not a request.
+    assert not is_summary_request("here is a summary of what I think " + "x" * 60)
+
+
+def test_last_transcript_reads_the_ledger(tmp_path):
+    (tmp_path / "tiktok-123.md").write_text("hello there")
+    record_use(str(tmp_path), "USER1", ["tiktok-123"])
+    assert last_transcript(str(tmp_path), "USER1") == ("tiktok-123", "hello there")
+
+
+def test_last_transcript_prefers_cleaned_markdown(tmp_path):
+    (tmp_path / "instagram-9.md").write_text("cleaned")
+    (tmp_path / "instagram-9.txt").write_text("raw")
+    record_use(str(tmp_path), "USER2", ["instagram-9"])
+    assert last_transcript(str(tmp_path), "USER2") == ("instagram-9", "cleaned")
+
+
+def test_last_transcript_is_none_without_history(tmp_path):
+    assert last_transcript(str(tmp_path), "NOBODY") is None
+
+
+def test_shared_reel_attachment_is_found():
+    """Sharing a Reel sends an attachment with no text — the common case."""
+    msg = {
+        "text": "",
+        "attachments": [
+            {"type": "share", "payload": {"url": "https://www.instagram.com/reel/ABC123/"}}
+        ],
+    }
+    assert find_urls_in_message(msg) == ["https://www.instagram.com/reel/ABC123"]
+
+
+def test_attachment_and_text_do_not_produce_duplicates():
+    msg = {
+        "text": "check this https://www.instagram.com/reel/ABC123/",
+        "attachments": [
+            {"type": "share", "payload": {"url": "https://www.instagram.com/reel/ABC123/"}}
+        ],
+    }
+    assert find_urls_in_message(msg) == ["https://www.instagram.com/reel/ABC123"]
+
+
+def test_tiktok_short_links_are_found():
+    """vt. is what TikTok's share button actually produces."""
+    msg = {"text": "https://vt.tiktok.com/ZSABCdef/"}
+    assert find_urls_in_message(msg) == ["https://vt.tiktok.com/ZSABCdef"]
+
+
+def test_instagram_share_sheet_link_is_found():
+    msg = {"text": "https://www.instagram.com/share/reel/BAFxyz123/"}
+    assert find_urls_in_message(msg) == ["https://www.instagram.com/share/reel/BAFxyz123"]
+
+
+def test_message_with_no_links_anywhere():
+    assert find_urls_in_message({"text": "hey", "attachments": []}) == []
+    assert find_urls_in_message({"text": "", "attachments": [{"type": "like"}]}) == []
 
 
 def test_finds_reel_and_tiktok_links():
