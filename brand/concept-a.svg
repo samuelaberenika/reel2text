@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Concept A — Fusion</title>
+  <!-- One continuous silhouette: phone, bubble and page share edges. -->
+  <g fill="#000000">
+    <!-- phone body -->
+    <rect x="22" y="30" width="118" height="196" rx="28"/>
+    <!-- speech bubble mass, fused across the phone's right edge -->
+    <rect x="114" y="60" width="120" height="78" rx="24"/>
+    <!-- tail bridging the bubble down into the page -->
+    <path d="M150 132 L196 132 L166 176 Z"/>
+    <!-- page with a folded top-right corner -->
+    <path d="M146 166 h70 l24 24 v44 a10 10 0 0 1 -10 10 h-74 a10 10 0 0 1 -10 -10 z"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- phone screen -->
+    <rect x="36" y="48" width="90" height="160" rx="16"/>
+    <!-- bubble interior -->
+    <rect x="128" y="74" width="92" height="50" rx="14"/>
+    <!-- two text lines on the page -->
+    <rect x="160" y="196" width="62" height="10" rx="5"/>
+    <rect x="160" y="216" width="40" height="10" rx="5"/>
+  </g>
+</svg>

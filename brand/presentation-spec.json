@@ -1,0 +1,32 @@
+{
+  "brand": "reel2text",
+  "tagline": "Send a Reel. Get the words back.",
+  "brief": "A tool that turns an Instagram Reel or TikTok into a transcript. You send a link, you get the words back in the same chat — no transcript site, no copied text, no queue. Transcription runs locally on CPU, so there is no account, no API key and no per-minute charge.",
+  "adjectives": ["direct", "quiet", "mechanical", "useful", "unhyped"],
+  "criteria": "Success: reads as one mark, not three icons. Survives 16 px. Works in a single colour. Shows both ends of the job — something spoken going in, something written coming out.",
+  "industry": "software",
+  "nav": ["How it works", "Install", "Roadmap"],
+  "brand_color": "#D9342A",
+  "greyscale": false,
+  "designer": "Samuel Aberenika",
+  "round": 1,
+  "concepts": [
+    {
+      "name": "Split bubble",
+      "symbol": "/opt/data/projects/reel2text/brand/assets/symbol-brand.svg",
+      "lockup": "/opt/data/projects/reel2text/brand/assets/lockup-horizontal.svg",
+      "idea": "One speech bubble in two states — left half spoken, right half written.",
+      "rationale": [
+        "The transformation is the product, and this is the only mark that shows both ends of it",
+        "Built as a single path with real holes, so it works in one colour on any background",
+        "Dedicated small-size cut drops the fine detail that would mud up a favicon"
+      ]
+    }
+  ],
+  "recommendation": "Split bubble. Chosen over a phone-plus-bubble mark, which is the most drawn icon in app design and would look like several existing apps.",
+  "next_steps": [
+    "Swap the red if you want a different register — the shape is colour-independent",
+    "Launch: app icon, favicon set and lockups are exported and ready",
+    "Optional next: DM inbox live on the dedicated Instagram account"
+  ]
+}

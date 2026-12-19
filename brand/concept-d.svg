@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Concept D — Split bubble</title>
+  <!-- One bubble, two states: left half spoken, right half written. -->
+  <g fill="#000000">
+    <rect x="28" y="40" width="200" height="144" rx="42"/>
+    <!-- tail -->
+    <path d="M74 172 L56 226 L128 172 Z"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- the written half -->
+    <rect x="126" y="70" width="80" height="84" rx="24"/>
+  </g>
+  <g fill="#000000">
+    <!-- ruled lines inside the written half -->
+    <rect x="146" y="96" width="42" height="12" rx="6"/>
+    <rect x="146" y="122" width="26" height="12" rx="6"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- three audio bars in the spoken half -->
+    <rect x="60" y="102" width="10" height="32" rx="5"/>
+    <rect x="80" y="88" width="10" height="60" rx="5"/>
+    <rect x="100" y="110" width="10" height="16" rx="5"/>
+  </g>
+</svg>

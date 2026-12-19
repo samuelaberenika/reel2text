@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Concept E — Document that speaks</title>
+  <!-- A page with a folded corner and a speech tail: two readings, one shape. -->
+  <g fill="#000000">
+    <path d="M80 30 H166 L210 74 V190 A32 32 0 0 1 178 222 H80 A32 32 0 0 1 48 190 V62 A32 32 0 0 1 80 30 Z"/>
+    <!-- tail descending from the lower-left -->
+    <path d="M84 208 L66 252 L134 208 Z"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- text lines: the page reading -->
+    <rect x="80" y="104" width="98" height="13" rx="6.5"/>
+    <rect x="80" y="132" width="98" height="13" rx="6.5"/>
+    <rect x="80" y="160" width="60" height="13" rx="6.5"/>
+  </g>
+</svg>

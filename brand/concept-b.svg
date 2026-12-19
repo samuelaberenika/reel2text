@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Concept B — Twin bubbles</title>
+  <!-- The bubble IS the phone and the page: screen cut, folded corner, text lines. -->
+  <g fill="#000000">
+    <!-- upper bubble / phone body -->
+    <path d="M68 40 h100 a30 30 0 0 1 30 30 v62 a30 30 0 0 1 -30 30 h-62 l-40 34 v-34 a30 30 0 0 1 -28 -30 v-62 a30 30 0 0 1 30 -30 z"/>
+    <!-- lower bubble / page, folded top-right corner -->
+    <path d="M130 118 h58 l30 30 v46 a26 26 0 0 1 -26 26 h-62 a26 26 0 0 1 -26 -26 v-50 a26 26 0 0 1 26 -26 z"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- screen inside the upper bubble -->
+    <rect x="62" y="60" width="112" height="84" rx="16"/>
+    <!-- lower bubble's tail -->
+    <path d="M186 220 L212 250 L164 220 Z"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- text lines sitting on the page bubble -->
+    <rect x="94" y="164" width="74" height="10" rx="5"/>
+    <rect x="94" y="186" width="52" height="10" rx="5"/>
+  </g>
+</svg>

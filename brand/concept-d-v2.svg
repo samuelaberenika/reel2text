@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Concept D v2 — Split bubble</title>
+  <!-- One bubble, two states: left half spoken, right half written.
+       The written half uses long-long-short lines, which is what makes a
+       white field read as text rather than a battery. -->
+  <g fill="#000000">
+    <rect x="28" y="40" width="200" height="144" rx="42"/>
+    <path d="M74 172 L56 226 L128 172 Z"/>
+  </g>
+  <g fill="#ffffff">
+    <rect x="128" y="66" width="80" height="92" rx="22"/>
+  </g>
+  <g fill="#000000">
+    <rect x="146" y="86" width="46" height="12" rx="6"/>
+    <rect x="146" y="108" width="46" height="12" rx="6"/>
+    <rect x="146" y="130" width="26" height="12" rx="6"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- four audio bars, thicker so they survive 32 px -->
+    <rect x="56" y="106" width="12" height="24" rx="6"/>
+    <rect x="76" y="88" width="12" height="60" rx="6"/>
+    <rect x="96" y="100" width="12" height="36" rx="6"/>
+  </g>
+</svg>

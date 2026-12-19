@@ -1,0 +1,35 @@
+{
+  "reel-red": {
+    "hex": "#D9342A",
+    "rgb": [
+      217,
+      52,
+      42
+    ],
+    "role": "primary"
+  },
+  "ink": {
+    "hex": "#111418",
+    "rgb": [
+      17,
+      20,
+      24
+    ],
+    "role": "text, one-colour mark"
+  },
+  "paper": {
+    "hex": "#FFFFFF",
+    "rgb": [
+      255,
+      255,
+      255
+    ],
+    "role": "knockout"
+  },
+  "typeface": {
+    "family": "DM Sans",
+    "weight": 700,
+    "licence": "SIL Open Font License 1.1 (logo use permitted)",
+    "note": "outlined to paths in every delivered file"
+  }
+}

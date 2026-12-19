@@ -1,0 +1,213 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="840" viewBox="0 0 1600 840"><defs><filter id="grey"><feColorMatrix type="saturate" values="0"/></filter></defs><rect width="1600" height="840" fill="#f7f7f4"/><text x="60" y="78" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="40" font-weight="700" fill="#161616">reel2text - icon concepts, round 2</text><text x="60" y="116" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="20" fill="#6b6b6b">Round 1 (fusion, twin bubbles) failed the 16 px test.</text><rect x="60" y="150" width="474.667" height="630" rx="18" fill="#fff" stroke="#e4e4e0" stroke-width="1"/><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" x="90" y="190" width="414.667" height="300" preserveAspectRatio="xMidYMid meet">
+  <title>Concept C — Cut square</title>
+  <!-- One shape, three readings through a single opening. -->
+  <g fill="#000000">
+    <path d="M84 34 h88 a50 50 0 0 1 50 50 v88 a50 50 0 0 1 -50 50 h-88 a50 50 0 0 1 -50 -50 v-88 a50 50 0 0 1 50 -50 z"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- speaker notch: the phone reading -->
+    <rect x="108" y="56" width="40" height="9" rx="4.5"/>
+    <!-- folded corner: the page reading -->
+    <!-- the bubble: opening plus tail -->
+    <path d="M92 100 h72 a18 18 0 0 1 18 18 v18 a18 18 0 0 1 -18 18 h-40 l-22 26 v-26 h-10 a18 18 0 0 1 -18 -18 v-18 a18 18 0 0 1 18 -18 z"/>
+  </g>
+</svg>
+</g><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" x="90" y="516" width="64" height="64" preserveAspectRatio="xMidYMid meet">
+  <title>Concept C — Cut square</title>
+  <!-- One shape, three readings through a single opening. -->
+  <g fill="#000000">
+    <path d="M84 34 h88 a50 50 0 0 1 50 50 v88 a50 50 0 0 1 -50 50 h-88 a50 50 0 0 1 -50 -50 v-88 a50 50 0 0 1 50 -50 z"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- speaker notch: the phone reading -->
+    <rect x="108" y="56" width="40" height="9" rx="4.5"/>
+    <!-- folded corner: the page reading -->
+    <!-- the bubble: opening plus tail -->
+    <path d="M92 100 h72 a18 18 0 0 1 18 18 v18 a18 18 0 0 1 -18 18 h-40 l-22 26 v-26 h-10 a18 18 0 0 1 -18 -18 v-18 a18 18 0 0 1 18 -18 z"/>
+  </g>
+</svg>
+</g><text x="122" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">64px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" x="180" y="548" width="32" height="32" preserveAspectRatio="xMidYMid meet">
+  <title>Concept C — Cut square</title>
+  <!-- One shape, three readings through a single opening. -->
+  <g fill="#000000">
+    <path d="M84 34 h88 a50 50 0 0 1 50 50 v88 a50 50 0 0 1 -50 50 h-88 a50 50 0 0 1 -50 -50 v-88 a50 50 0 0 1 50 -50 z"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- speaker notch: the phone reading -->
+    <rect x="108" y="56" width="40" height="9" rx="4.5"/>
+    <!-- folded corner: the page reading -->
+    <!-- the bubble: opening plus tail -->
+    <path d="M92 100 h72 a18 18 0 0 1 18 18 v18 a18 18 0 0 1 -18 18 h-40 l-22 26 v-26 h-10 a18 18 0 0 1 -18 -18 v-18 a18 18 0 0 1 18 -18 z"/>
+  </g>
+</svg>
+</g><text x="196" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">32px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" x="238" y="564" width="16" height="16" preserveAspectRatio="xMidYMid meet">
+  <title>Concept C — Cut square</title>
+  <!-- One shape, three readings through a single opening. -->
+  <g fill="#000000">
+    <path d="M84 34 h88 a50 50 0 0 1 50 50 v88 a50 50 0 0 1 -50 50 h-88 a50 50 0 0 1 -50 -50 v-88 a50 50 0 0 1 50 -50 z"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- speaker notch: the phone reading -->
+    <rect x="108" y="56" width="40" height="9" rx="4.5"/>
+    <!-- folded corner: the page reading -->
+    <!-- the bubble: opening plus tail -->
+    <path d="M92 100 h72 a18 18 0 0 1 18 18 v18 a18 18 0 0 1 -18 18 h-40 l-22 26 v-26 h-10 a18 18 0 0 1 -18 -18 v-18 a18 18 0 0 1 18 -18 z"/>
+  </g>
+</svg>
+</g><text x="246" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">16px</text><text x="90.0" y="636" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#161616">A · Cut square</text><text x="90.0" y="670" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">A phone opened once, a bubble sitting</text><text x="90.0" y="696" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">inside it.</text><rect x="562.667" y="150" width="474.667" height="630" rx="18" fill="#fff" stroke="#161616" stroke-width="2"/><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" x="592.667" y="190" width="414.667" height="300" preserveAspectRatio="xMidYMid meet">
+  <title>Concept D — Split bubble</title>
+  <!-- One bubble, two states: left half spoken, right half written. -->
+  <g fill="#000000">
+    <rect x="28" y="40" width="200" height="144" rx="42"/>
+    <!-- tail -->
+    <path d="M74 172 L56 226 L128 172 Z"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- the written half -->
+    <rect x="126" y="70" width="80" height="84" rx="24"/>
+  </g>
+  <g fill="#000000">
+    <!-- ruled lines inside the written half -->
+    <rect x="146" y="96" width="42" height="12" rx="6"/>
+    <rect x="146" y="122" width="26" height="12" rx="6"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- three audio bars in the spoken half -->
+    <rect x="60" y="102" width="10" height="32" rx="5"/>
+    <rect x="80" y="88" width="10" height="60" rx="5"/>
+    <rect x="100" y="110" width="10" height="16" rx="5"/>
+  </g>
+</svg>
+</g><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" x="592.667" y="516" width="64" height="64" preserveAspectRatio="xMidYMid meet">
+  <title>Concept D — Split bubble</title>
+  <!-- One bubble, two states: left half spoken, right half written. -->
+  <g fill="#000000">
+    <rect x="28" y="40" width="200" height="144" rx="42"/>
+    <!-- tail -->
+    <path d="M74 172 L56 226 L128 172 Z"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- the written half -->
+    <rect x="126" y="70" width="80" height="84" rx="24"/>
+  </g>
+  <g fill="#000000">
+    <!-- ruled lines inside the written half -->
+    <rect x="146" y="96" width="42" height="12" rx="6"/>
+    <rect x="146" y="122" width="26" height="12" rx="6"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- three audio bars in the spoken half -->
+    <rect x="60" y="102" width="10" height="32" rx="5"/>
+    <rect x="80" y="88" width="10" height="60" rx="5"/>
+    <rect x="100" y="110" width="10" height="16" rx="5"/>
+  </g>
+</svg>
+</g><text x="624.667" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">64px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" x="682.667" y="548" width="32" height="32" preserveAspectRatio="xMidYMid meet">
+  <title>Concept D — Split bubble</title>
+  <!-- One bubble, two states: left half spoken, right half written. -->
+  <g fill="#000000">
+    <rect x="28" y="40" width="200" height="144" rx="42"/>
+    <!-- tail -->
+    <path d="M74 172 L56 226 L128 172 Z"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- the written half -->
+    <rect x="126" y="70" width="80" height="84" rx="24"/>
+  </g>
+  <g fill="#000000">
+    <!-- ruled lines inside the written half -->
+    <rect x="146" y="96" width="42" height="12" rx="6"/>
+    <rect x="146" y="122" width="26" height="12" rx="6"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- three audio bars in the spoken half -->
+    <rect x="60" y="102" width="10" height="32" rx="5"/>
+    <rect x="80" y="88" width="10" height="60" rx="5"/>
+    <rect x="100" y="110" width="10" height="16" rx="5"/>
+  </g>
+</svg>
+</g><text x="698.667" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">32px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" x="740.667" y="564" width="16" height="16" preserveAspectRatio="xMidYMid meet">
+  <title>Concept D — Split bubble</title>
+  <!-- One bubble, two states: left half spoken, right half written. -->
+  <g fill="#000000">
+    <rect x="28" y="40" width="200" height="144" rx="42"/>
+    <!-- tail -->
+    <path d="M74 172 L56 226 L128 172 Z"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- the written half -->
+    <rect x="126" y="70" width="80" height="84" rx="24"/>
+  </g>
+  <g fill="#000000">
+    <!-- ruled lines inside the written half -->
+    <rect x="146" y="96" width="42" height="12" rx="6"/>
+    <rect x="146" y="122" width="26" height="12" rx="6"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- three audio bars in the spoken half -->
+    <rect x="60" y="102" width="10" height="32" rx="5"/>
+    <rect x="80" y="88" width="10" height="60" rx="5"/>
+    <rect x="100" y="110" width="10" height="16" rx="5"/>
+  </g>
+</svg>
+</g><text x="748.667" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">16px</text><text x="592.6666666666667" y="636" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#161616">B · Split bubble</text><text x="592.6666666666667" y="664" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#161616" letter-spacing="1.5">RECOMMENDED</text><text x="592.6666666666667" y="698" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">One bubble, two states: left half spoken,</text><text x="592.6666666666667" y="724" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">right half written.</text><rect x="1065.33" y="150" width="474.667" height="630" rx="18" fill="#fff" stroke="#e4e4e0" stroke-width="1"/><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" x="1095.33" y="190" width="414.667" height="300" preserveAspectRatio="xMidYMid meet">
+  <title>Concept E — Document that speaks</title>
+  <!-- A page with a folded corner and a speech tail: two readings, one shape. -->
+  <g fill="#000000">
+    <path d="M80 30 H166 L210 74 V190 A32 32 0 0 1 178 222 H80 A32 32 0 0 1 48 190 V62 A32 32 0 0 1 80 30 Z"/>
+    <!-- tail descending from the lower-left -->
+    <path d="M84 208 L66 252 L134 208 Z"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- text lines: the page reading -->
+    <rect x="80" y="104" width="98" height="13" rx="6.5"/>
+    <rect x="80" y="132" width="98" height="13" rx="6.5"/>
+    <rect x="80" y="160" width="60" height="13" rx="6.5"/>
+  </g>
+</svg>
+</g><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" x="1095.33" y="516" width="64" height="64" preserveAspectRatio="xMidYMid meet">
+  <title>Concept E — Document that speaks</title>
+  <!-- A page with a folded corner and a speech tail: two readings, one shape. -->
+  <g fill="#000000">
+    <path d="M80 30 H166 L210 74 V190 A32 32 0 0 1 178 222 H80 A32 32 0 0 1 48 190 V62 A32 32 0 0 1 80 30 Z"/>
+    <!-- tail descending from the lower-left -->
+    <path d="M84 208 L66 252 L134 208 Z"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- text lines: the page reading -->
+    <rect x="80" y="104" width="98" height="13" rx="6.5"/>
+    <rect x="80" y="132" width="98" height="13" rx="6.5"/>
+    <rect x="80" y="160" width="60" height="13" rx="6.5"/>
+  </g>
+</svg>
+</g><text x="1127.33" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">64px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" x="1185.33" y="548" width="32" height="32" preserveAspectRatio="xMidYMid meet">
+  <title>Concept E — Document that speaks</title>
+  <!-- A page with a folded corner and a speech tail: two readings, one shape. -->
+  <g fill="#000000">
+    <path d="M80 30 H166 L210 74 V190 A32 32 0 0 1 178 222 H80 A32 32 0 0 1 48 190 V62 A32 32 0 0 1 80 30 Z"/>
+    <!-- tail descending from the lower-left -->
+    <path d="M84 208 L66 252 L134 208 Z"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- text lines: the page reading -->
+    <rect x="80" y="104" width="98" height="13" rx="6.5"/>
+    <rect x="80" y="132" width="98" height="13" rx="6.5"/>
+    <rect x="80" y="160" width="60" height="13" rx="6.5"/>
+  </g>
+</svg>
+</g><text x="1201.33" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">32px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" x="1243.33" y="564" width="16" height="16" preserveAspectRatio="xMidYMid meet">
+  <title>Concept E — Document that speaks</title>
+  <!-- A page with a folded corner and a speech tail: two readings, one shape. -->
+  <g fill="#000000">
+    <path d="M80 30 H166 L210 74 V190 A32 32 0 0 1 178 222 H80 A32 32 0 0 1 48 190 V62 A32 32 0 0 1 80 30 Z"/>
+    <!-- tail descending from the lower-left -->
+    <path d="M84 208 L66 252 L134 208 Z"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- text lines: the page reading -->
+    <rect x="80" y="104" width="98" height="13" rx="6.5"/>
+    <rect x="80" y="132" width="98" height="13" rx="6.5"/>
+    <rect x="80" y="160" width="60" height="13" rx="6.5"/>
+  </g>
+</svg>
+</g><text x="1251.33" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">16px</text><text x="1095.3333333333335" y="636" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#161616">C · Document that speaks</text><text x="1095.3333333333335" y="670" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">A page with a folded corner and a speech</text><text x="1095.3333333333335" y="696" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">tail - it talks.</text></svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Concept C — Cut square</title>
+  <!-- One shape, three readings through a single opening. -->
+  <g fill="#000000">
+    <path d="M84 34 h88 a50 50 0 0 1 50 50 v88 a50 50 0 0 1 -50 50 h-88 a50 50 0 0 1 -50 -50 v-88 a50 50 0 0 1 50 -50 z"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- speaker notch: the phone reading -->
+    <rect x="108" y="56" width="40" height="9" rx="4.5"/>
+    <!-- folded corner: the page reading -->
+    <!-- the bubble: opening plus tail -->
+    <path d="M92 100 h72 a18 18 0 0 1 18 18 v18 a18 18 0 0 1 -18 18 h-40 l-22 26 v-26 h-10 a18 18 0 0 1 -18 -18 v-18 a18 18 0 0 1 18 -18 z"/>
+  </g>
+</svg>
