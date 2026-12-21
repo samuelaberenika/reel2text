@@ -5,11 +5,11 @@ build-backend = "hatchling.build"
 [project]
 name = "reel2text"
 version = "1.0.0"
-description = "Turn Instagram Reels, TikToks and X videos into readable transcripts, or download the video or its audio. No API keys for the transcription."
+description = "Turn Instagram Reels, TikToks, X and YouTube videos or Shorts into readable transcripts, or download the video, audio or thumbnail. No API keys for the transcription."
 readme = "README.md"
 requires-python = ">=3.9"
 authors = [{ name = "Samuel Aberenika" }]
-keywords = ["transcription", "whisper", "instagram", "tiktok", "x", "twitter", "reels", "speech-to-text", "video-download"]
+keywords = ["transcription", "whisper", "instagram", "tiktok", "x", "twitter", "youtube", "shorts", "reels", "speech-to-text", "video-download", "thumbnail"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "Operating System :: OS Independent",

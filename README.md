@@ -1,7 +1,7 @@
 <div align="center">
   <img src="brand/approved/app-icon.svg" alt="reel2text icon" width="96">
   <br><br>
-  <img src="assets/banner.svg" alt="reel2text — send a Reel, TikTok or X video link, get the words back" width="100%">
+  <img src="assets/banner.svg" alt="reel2text — send a Reel, TikTok, X or YouTube link, get the words back" width="100%">
 
   <br>
 
@@ -119,19 +119,27 @@ reel2text <url> [more urls...] [options]
 | `--json` | Print the full record — timestamps, confidence, metadata — instead of the text |
 | `--video` | Download the video file (mp4, up to 1080p) instead of transcribing |
 | `--audio` | Download the audio track as an mp3 instead of transcribing |
+| `--thumbnail` | Download the cover image as a jpg |
 | `--cookies-from-browser BROWSER` | For private or age-gated posts (`chrome`, `firefox`, `safari`, …) |
 
-### Download the video, or just the audio
+### Download the video, the audio or the thumbnail
 
 The same link can give you the media instead of the words: `--video` saves the mp4,
-`--audio` saves an mp3, and both flags together save both. No transcription runs, so it
-takes seconds rather than a minute. Works on Instagram Reels, TikToks and X videos.
+`--audio` saves an mp3, `--thumbnail` saves the cover image, and the flags combine freely
+(`--video --audio --thumbnail`). No transcription runs, so it takes seconds rather than a
+minute. Works on Instagram Reels, TikToks, X videos and YouTube videos or Shorts.
 
 ```console
 $ reel2text https://www.instagram.com/reel/DMm0wR1Nyff/ --video
 $ reel2text https://www.tiktok.com/@uiux.with.rasindu/video/7568143614887382279 --audio
 $ reel2text https://x.com/ycombinator/status/2113284245657735464 --video
+$ reel2text https://www.youtube.com/watch?v=dQw4w9WgXcQ --audio
+$ reel2text https://www.youtube.com/shorts/dQw4w9WgXcQ --thumbnail
 ```
+
+YouTube covers are fetched straight from `i.ytimg.com` at the best size that exists
+(1280×720, 640×480, 480×360, 320×180), so `--thumbnail` works even when YouTube's bot check
+blocks metadata. Other platforms' covers come through yt-dlp.
 
 ```
 ─── Video by uiux.asim (0s) ───
@@ -139,8 +147,8 @@ video: ~/.local/share/reel2text/instagram-DMm0wR1Nyff.mp4  (7.5 MB)
 ```
 
 Files use the same `<platform>-<id>` name as transcripts (`instagram-…`, `tiktok-…`,
-`x-…`), so `--video --audio` gives you a matched pair. With `--json` the record carries a
-`files` object: `{"video": "/path/x-1.mp4", "audio": "/path/x-1.mp3"}`.
+`x-…`, `youtube-…`), so `--video --audio --thumbnail` gives you a matched set. With `--json`
+the record carries a `files` object: `{"video": "/path/x-1.mp4", "audio": "/path/x-1.mp3", "thumbnail": "/path/x-1.jpg"}`.
 
 Transcripts save three ways, so nothing is lost and nothing is guessed at:
 
@@ -251,6 +259,7 @@ Music-only Reels are the classic trap: force a speech model onto a music track a
 | `ffmpeg not found` | `brew install ffmpeg` |
 | `this link needs a login` | Private or age-gated post — add `--cookies-from-browser chrome` |
 | `low confidence` on a talky Reel | Try `--model medium.en`, or `--language` for a non-English Reel |
+| `YouTube is asking this machine to sign in (bot check)` | Export `cookies.txt` from a signed-in browser and set `REEL2TEXT_COOKIES=/path/cookies.txt`; or `--cookies-from-browser chrome` |
 | Cleanup silently skipped | No endpoint configured — check the three env vars above |
 
 ## Limitations
@@ -270,7 +279,7 @@ The goal is a single inbox: send a link, receive the words, on the phone you wer
 - [x] **Engine** — URL in, transcript out, on CPU, no key
 - [x] **Chat** — send a link to an assistant that has this installed and the transcript returns in the thread
 - [x] **Instagram DM server** — webhook, signature verification, dedupe, chunked replies (`reel2text-inbox`)
-- [x] **Download the media** — `--video` and `--audio` for Instagram, TikTok and X links
+- [x] **Download the media** — `--video`, `--audio` and `--thumbnail` for Instagram, TikTok, X and YouTube (watch, Shorts, live)
 - [ ] **Dedicated account live** — needs a Meta app to point the webhook at (see above)
 - [ ] **Share-sheet shortcut**, so a link never touches the clipboard
 - [ ] **Batch mode** over a saved-collection export

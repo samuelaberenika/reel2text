@@ -60,6 +60,17 @@ def run(cmd: list[str], timeout: int = 300) -> subprocess.CompletedProcess:
     return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
 
 
+def cookie_args(cookies_from: str | None) -> list[str]:
+    """Browser cookies, or a cookies.txt path from $REEL2TEXT_COOKIES (needed for YouTube)."""
+    args: list[str] = []
+    if cookies_from:
+        args += ["--cookies-from-browser", cookies_from]
+    path = os.environ.get("REEL2TEXT_COOKIES", "").strip()
+    if path:
+        args += ["--cookies", path]
+    return args
+
+
 def probe(url: str, ytdlp: str) -> dict:
     """Metadata only — cheap, and fails fast on dead or private links."""
     p = run([ytdlp, "--no-warnings", "-J", "--no-playlist", url], timeout=120)
@@ -67,6 +78,10 @@ def probe(url: str, ytdlp: str) -> dict:
         lines = (p.stderr or "").strip().splitlines()
         hint = lines[-1] if lines else "unknown yt-dlp failure"
         low = hint.lower()
+        if "bot" in low and "youtube" in low:
+            die("YouTube is asking this machine to sign in (bot check). Export a cookies.txt from a "
+                "signed-in browser and set REEL2TEXT_COOKIES=/path/cookies.txt, or pass "
+                "--cookies-from-browser chrome")
         if "login" in low or "cookie" in low or "private" in low:
             die(f"this link needs a login ({hint}). Try --cookies-from-browser chrome")
         die(hint)
@@ -77,8 +92,7 @@ def download_audio(url: str, workdir: Path, ytdlp: str, cookies_from: str | None
     """Pull the best audio stream and convert it to 16 kHz mono WAV."""
     stem = workdir / "a"
     cmd = [ytdlp, "--no-warnings", "-f", "bestaudio/best", "-o", f"{stem}.%(ext)s"]
-    if cookies_from:
-        cmd += ["--cookies-from-browser", cookies_from]
+    cmd += cookie_args(cookies_from)
     p = run(cmd + [url])
     if p.returncode != 0:
         err = (p.stderr or "").strip().splitlines()
@@ -133,6 +147,8 @@ def platform_of(meta: dict, url: str = "") -> str:
         return "instagram"
     if "tiktok" in ext or "tiktok.com" in host:
         return "tiktok"
+    if "youtube" in ext or "youtu.be" in host or "youtube.com" in host:
+        return "youtube"
     if "twitter" in ext or "x.com" in host or "twitter.com" in host:
         return "x"
     return "video"
@@ -277,8 +293,7 @@ def video_cmd(ytdlp: str, url: str, stem: str, cookies_from: str | None) -> list
     cmd = [ytdlp, "--no-warnings", "--no-playlist",
            "-f", VIDEO_FORMAT, "-S", "res:1080", "--merge-output-format", "mp4",
            "-o", f"{stem}.%(ext)s"]
-    if cookies_from:
-        cmd += ["--cookies-from-browser", cookies_from]
+    cmd += cookie_args(cookies_from)
     return cmd + [url]
 
 
@@ -287,14 +302,52 @@ def audio_cmd(ytdlp: str, url: str, stem: str, cookies_from: str | None) -> list
     cmd = [ytdlp, "--no-warnings", "--no-playlist",
            "-f", "bestaudio/best", "-x", "--audio-format", "mp3", "--audio-quality", "2",
            "-o", f"{stem}.%(ext)s"]
-    if cookies_from:
-        cmd += ["--cookies-from-browser", cookies_from]
+    cmd += cookie_args(cookies_from)
     return cmd + [url]
+
+
+def thumbnail_cmd(ytdlp: str, url: str, stem: str, cookies_from: str | None) -> list[str]:
+    """yt-dlp command for the cover image, converted to jpg."""
+    cmd = [ytdlp, "--no-warnings", "--no-playlist", "--skip-download",
+           "--write-thumbnail", "--convert-thumbnails", "jpg",
+           "-o", f"{stem}.%(ext)s"]
+    cmd += cookie_args(cookies_from)
+    return cmd + [url]
+
+
+YT_ID_RE = re.compile(
+    r"(?:youtube\.com/(?:watch\?[^#]*v=|shorts/|live/|embed/)|youtu\.be/)([A-Za-z0-9_-]{6,})"
+)
+
+
+def youtube_id(url: str) -> str:
+    m = YT_ID_RE.search(url or "")
+    return m.group(1) if m else ""
+
+
+def fetch_youtube_thumbnail(url: str, outdir: Path, name: str) -> str:
+    """YouTube serves covers from i.ytimg.com with no login; try the sizes in order."""
+    import urllib.request
+
+    vid = youtube_id(url)
+    if not vid:
+        return ""
+    for size in ("maxresdefault", "sddefault", "hqdefault", "mqdefault"):
+        try:
+            with urllib.request.urlopen(f"https://i.ytimg.com/vi/{vid}/{size}.jpg", timeout=30) as r:
+                data = r.read()
+        except Exception:
+            continue
+        if data[:3] == b"\xff\xd8\xff" and len(data) > 3000:  # a real jpeg, not a stub
+            out = outdir / f"{name}.jpg"
+            out.write_bytes(data)
+            return str(out)
+    return ""
 
 
 def download_media(url: str, outdir: Path, name: str, ytdlp: str,
                    cookies_from: str | None = None, want_video: bool = False,
-                   want_audio: bool = False) -> dict:
+                   want_audio: bool = False, want_thumbnail: bool = False) -> dict:
     """Save the video and/or the audio track. Returns the files written."""
     outdir.mkdir(parents=True, exist_ok=True)
     stem = str(outdir / name)
@@ -317,22 +370,41 @@ def download_media(url: str, outdir: Path, name: str, ytdlp: str,
             err = (p.stderr or "").strip().splitlines()
             die(f"audio download failed: {err[-1] if err else 'unknown'}")
         files["audio"] = str(got)
+    if want_thumbnail:
+        got = fetch_youtube_thumbnail(url, outdir, name) if "youtu" in url else ""
+        if not got:
+            p = run(thumbnail_cmd(ytdlp, url, stem, cookies_from), timeout=180)
+            f = next((x for x in outdir.glob(f"{name}.*")
+                      if x.suffix in (".jpg", ".jpeg", ".webp")), None)
+            if p.returncode != 0 or f is None:
+                err = (p.stderr or "").strip().splitlines()
+                die(f"thumbnail download failed: {err[-1] if err else 'unknown'}")
+            got = str(f)
+        files["thumbnail"] = got
     return files
 
 
 def handle_media(url: str, outdir: Path, want_video: bool, want_audio: bool,
-                 cookies_from: str | None = None) -> dict:
+                 cookies_from: str | None = None, want_thumbnail: bool = False) -> dict:
     """Download the video and/or audio without transcribing anything."""
     ytdlp = find_ytdlp()
-    meta = probe(url, ytdlp)
+    try:
+        meta = probe(url, ytdlp)
+    except SystemExit:
+        # YouTube's bot check blocks metadata, but its covers come from i.ytimg.com
+        if not (want_thumbnail and "youtu" in url and youtube_id(url)):
+            raise
+        meta = {"id": youtube_id(url), "extractor_key": "Youtube"}
     name = slug(meta, url)
     title = (meta.get("title") or meta.get("description") or "").strip()
     uploader = meta.get("uploader") or meta.get("channel") or meta.get("uploader_id") or ""
     duration = float(meta.get("duration") or 0)
-    kinds = [k for k, on in (("video", want_video), ("audio", want_audio)) if on]
+    kinds = [k for k, on in (("video", want_video), ("audio", want_audio),
+                             ("thumbnail", want_thumbnail)) if on]
     print(f"  {name}  {duration:.0f}s  {uploader}", file=sys.stderr)
     print(f"  downloading {' and '.join(kinds)}…", file=sys.stderr)
-    files = download_media(url, outdir, name, ytdlp, cookies_from, want_video, want_audio)
+    files = download_media(url, outdir, name, ytdlp, cookies_from, want_video, want_audio,
+                           want_thumbnail)
     if duration <= 0 and files:
         # Instagram reports no duration in its metadata; ask the file itself.
         pr = run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
@@ -418,10 +490,11 @@ def handle(url: str, model_name: str, outdir: Path, do_clean: bool, cookies_from
 def main() -> None:
     ap = argparse.ArgumentParser(
         prog="reel2text",
-        description="Turn Instagram Reels, TikToks and X videos into readable transcripts, "
-                    "or download the video or its audio.",
+        description="Turn Instagram Reels, TikToks, X videos and YouTube videos or Shorts "
+                    "into readable transcripts, or download the video, the audio or the thumbnail.",
     )
-    ap.add_argument("urls", nargs="+", help="one or more Instagram Reel, TikTok or X video links")
+    ap.add_argument("urls", nargs="+",
+                    help="one or more Instagram Reel, TikTok, X or YouTube video links")
     ap.add_argument("--model", default=DEFAULT_MODEL, help=f"whisper model (default {DEFAULT_MODEL})")
     ap.add_argument("--out", default=str(OUT_DIR), help="output directory")
     ap.add_argument("--json", action="store_true", help="print JSON instead of the transcript")
@@ -430,6 +503,8 @@ def main() -> None:
                     help="download the video file (mp4, up to 1080p) instead of transcribing")
     ap.add_argument("--audio", action="store_true",
                     help="download the audio track as an mp3 instead of transcribing")
+    ap.add_argument("--thumbnail", action="store_true",
+                    help="download the cover image as a jpg")
     ap.add_argument("--language", default="en", metavar="LANG",
                     help="spoken language, or 'auto' to detect (default en)")
     ap.add_argument("--cookies-from-browser", default=None, metavar="BROWSER",
@@ -443,8 +518,9 @@ def main() -> None:
         if len(a.urls) > 1:
             print(f"[{i}/{len(a.urls)}]", file=sys.stderr)
 
-        if a.video or a.audio:
-            rec = handle_media(url, Path(a.out), a.video, a.audio, a.cookies_from_browser)
+        if a.video or a.audio or a.thumbnail:
+            rec = handle_media(url, Path(a.out), a.video, a.audio, a.cookies_from_browser,
+                               a.thumbnail)
             if a.json:
                 print(json.dumps(rec, indent=2, ensure_ascii=False))
                 continue
