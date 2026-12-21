@@ -8,6 +8,7 @@
   [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB?style=flat-square&logo=python&logoColor=white)](#requirements)
   [![No API key needed](https://img.shields.io/badge/API%20key-not%20needed-58A6FF?style=flat-square)](#requirements)
   [![Runs on CPU](https://img.shields.io/badge/GPU-not%20required-D2A8FF?style=flat-square)](#benchmarks)
+  [![Release](https://img.shields.io/github/v/release/samuelaberenika/reel2text?style=flat-square&color=2EA043)](https://github.com/samuelaberenika/reel2text/releases)
 
   <br>
 

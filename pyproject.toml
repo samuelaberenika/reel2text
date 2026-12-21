@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "reel2text"
-version = "1.0.0"
+version = "1.0.5"
 description = "Turn Instagram Reels, TikToks, X and YouTube videos or Shorts into readable transcripts, or download the video, audio or thumbnail. No API keys for the transcription."
 readme = "README.md"
 requires-python = ">=3.9"
