@@ -1,7 +1,7 @@
 """Instagram DM inbox for reel2text.
 
 Runs a webhook server that Meta posts to when someone DMs the dedicated
-Instagram account. The message text is scanned for a Reel or TikTok link,
+Instagram account. The message text is scanned for a Reel, TikTok or X video link,
 the link is transcribed, and the transcript is sent back in the same thread.
 
     python -m reel2text.inbox --dry-run        # print replies instead of sending
@@ -50,6 +50,8 @@ URL_RE = re.compile(
     r"|(?:vt|vm)\.tiktok\.com/[A-Za-z0-9]+"
     # TikTok: canonical /@user/video/ID and the /t/ short form
     r"|tiktok\.com/[A-Za-z0-9_@./-]+"
+    # X / Twitter: a status link, where the video lives in the tweet
+    r"|(?:x|twitter)\.com/(?:[A-Za-z0-9_]+|i)/status/[0-9]+"
     r")",
     re.IGNORECASE,
 )
@@ -173,7 +175,7 @@ def log(msg: str) -> None:
 
 
 def find_urls(text: str | None) -> list[str]:
-    """Every Reel / TikTok link in a message, de-duplicated, order preserved."""
+    """Every Reel / TikTok / X video link in a message, de-duplicated, order preserved."""
     out: list[str] = []
     for m in URL_RE.finditer(text or ""):
         # One canonical form. The resolver normalises away a trailing slash, so drop
@@ -201,6 +203,9 @@ def canonical_key(url: str) -> str:
     m = re.search(r"tiktok\.com/(?:t/)?([a-z0-9]+)", u)
     if m:
         return "tt:" + m.group(1)
+    m = re.search(r"(?:x|twitter)\.com/(?:[a-z0-9_]+|i)/status/(\d+)", u)
+    if m:
+        return "x:" + m.group(1)
     return "raw:" + u
 
 
@@ -300,7 +305,7 @@ def compose_summary(outdir: str, igsid: str) -> list[str]:
     """Summarise this person's most recent transcript, on request."""
     found = last_transcript(outdir, igsid)
     if not found:
-        return ["I've not got a transcript from you yet — send me a Reel or a TikTok link first."]
+        return ["I've not got a transcript from you yet — send me an Instagram Reel, TikTok or X video link first."]
 
     stem, body = found
     from reel2text.cli import summarise  # lazy: keeps server start-up off the engine
@@ -533,7 +538,7 @@ def make_handler(cfg: dict, jobs: "queue.Queue"):
                         if atts and not text:
                             log("  unhandled attachment type — if this is a shared Reel, the URL "
                                 "is under a payload key we do not read yet")
-                        hello = ("Send me an Instagram Reel or TikTok link and I'll send the transcript "
+                        hello = ("Send me an Instagram Reel, TikTok or X video link and I'll send the transcript "
                                  "back here. Say SUMMARY afterwards for the key points.")
                         if cfg["dry_run"]:
                             log(f"DRY RUN → {igsid}: {hello}")

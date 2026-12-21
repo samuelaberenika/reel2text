@@ -125,9 +125,21 @@ def transcribe(audio, model_name: str, language: str | None = "en"):
     return out, info
 
 
+def platform_of(meta: dict, url: str = "") -> str:
+    """Which platform a link belongs to, from the extractor and the host."""
+    ext = str(meta.get("extractor_key") or meta.get("extractor") or "").lower()
+    host = url.lower()
+    if "instagram" in ext or "instagram.com" in host:
+        return "instagram"
+    if "tiktok" in ext or "tiktok.com" in host:
+        return "tiktok"
+    if "twitter" in ext or "x.com" in host or "twitter.com" in host:
+        return "x"
+    return "video"
+
+
 def slug(meta: dict, url: str) -> str:
-    ext = str(meta.get("extractor_key") or "").lower()
-    platform = "instagram" if "instagram" in ext else "tiktok" if "tiktok" in ext else "video"
+    platform = platform_of(meta, url)
     vid = meta.get("id") or re.sub(r"\W+", "", url)[-12:]
     return f"{platform}-{vid}"
 
@@ -257,6 +269,89 @@ def summarise(text: str, title: str = "") -> str:
         return ""
 
 
+VIDEO_FORMAT = "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/b"
+
+
+def video_cmd(ytdlp: str, url: str, stem: str, cookies_from: str | None) -> list[str]:
+    """yt-dlp command for the video file: best mp4, up to 1080p."""
+    cmd = [ytdlp, "--no-warnings", "--no-playlist",
+           "-f", VIDEO_FORMAT, "-S", "res:1080", "--merge-output-format", "mp4",
+           "-o", f"{stem}.%(ext)s"]
+    if cookies_from:
+        cmd += ["--cookies-from-browser", cookies_from]
+    return cmd + [url]
+
+
+def audio_cmd(ytdlp: str, url: str, stem: str, cookies_from: str | None) -> list[str]:
+    """yt-dlp command for the soundtrack only, as an mp3."""
+    cmd = [ytdlp, "--no-warnings", "--no-playlist",
+           "-f", "bestaudio/best", "-x", "--audio-format", "mp3", "--audio-quality", "2",
+           "-o", f"{stem}.%(ext)s"]
+    if cookies_from:
+        cmd += ["--cookies-from-browser", cookies_from]
+    return cmd + [url]
+
+
+def download_media(url: str, outdir: Path, name: str, ytdlp: str,
+                   cookies_from: str | None = None, want_video: bool = False,
+                   want_audio: bool = False) -> dict:
+    """Save the video and/or the audio track. Returns the files written."""
+    outdir.mkdir(parents=True, exist_ok=True)
+    stem = str(outdir / name)
+    files: dict[str, str] = {}
+    if want_video:
+        p = run(video_cmd(ytdlp, url, stem, cookies_from), timeout=900)
+        got = outdir / f"{name}.mp4"
+        if p.returncode != 0 or not got.exists():
+            # some sites only serve webm/mkv; keep whatever yt-dlp actually wrote
+            got = next((f for f in outdir.glob(f"{name}.*")
+                        if f.suffix in (".mp4", ".webm", ".mkv", ".mov")), None)
+        if p.returncode != 0 or got is None:
+            err = (p.stderr or "").strip().splitlines()
+            die(f"video download failed: {err[-1] if err else 'unknown'}")
+        files["video"] = str(got)
+    if want_audio:
+        p = run(audio_cmd(ytdlp, url, stem, cookies_from), timeout=900)
+        got = outdir / f"{name}.mp3"
+        if p.returncode != 0 or not got.exists():
+            err = (p.stderr or "").strip().splitlines()
+            die(f"audio download failed: {err[-1] if err else 'unknown'}")
+        files["audio"] = str(got)
+    return files
+
+
+def handle_media(url: str, outdir: Path, want_video: bool, want_audio: bool,
+                 cookies_from: str | None = None) -> dict:
+    """Download the video and/or audio without transcribing anything."""
+    ytdlp = find_ytdlp()
+    meta = probe(url, ytdlp)
+    name = slug(meta, url)
+    title = (meta.get("title") or meta.get("description") or "").strip()
+    uploader = meta.get("uploader") or meta.get("channel") or meta.get("uploader_id") or ""
+    duration = float(meta.get("duration") or 0)
+    kinds = [k for k, on in (("video", want_video), ("audio", want_audio)) if on]
+    print(f"  {name}  {duration:.0f}s  {uploader}", file=sys.stderr)
+    print(f"  downloading {' and '.join(kinds)}…", file=sys.stderr)
+    files = download_media(url, outdir, name, ytdlp, cookies_from, want_video, want_audio)
+    if duration <= 0 and files:
+        # Instagram reports no duration in its metadata; ask the file itself.
+        pr = run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                  "-of", "csv=p=0", next(iter(files.values()))], timeout=60)
+        try:
+            duration = float((pr.stdout or "0").strip())
+        except ValueError:
+            duration = 0.0
+    return {
+        "url": url,
+        "platform": platform_of(meta, url),
+        "id": meta.get("id"),
+        "title": title,
+        "uploader": uploader,
+        "duration_s": round(duration, 1),
+        "files": files,
+    }
+
+
 def handle(url: str, model_name: str, outdir: Path, do_clean: bool, cookies_from: str | None, language: str = "en") -> dict:
     t0 = time.time()
     ytdlp = find_ytdlp()
@@ -323,13 +418,18 @@ def handle(url: str, model_name: str, outdir: Path, do_clean: bool, cookies_from
 def main() -> None:
     ap = argparse.ArgumentParser(
         prog="reel2text",
-        description="Turn Instagram Reels and TikToks into readable transcripts.",
+        description="Turn Instagram Reels, TikToks and X videos into readable transcripts, "
+                    "or download the video or its audio.",
     )
-    ap.add_argument("urls", nargs="+", help="one or more Reel / TikTok links")
+    ap.add_argument("urls", nargs="+", help="one or more Instagram Reel, TikTok or X video links")
     ap.add_argument("--model", default=DEFAULT_MODEL, help=f"whisper model (default {DEFAULT_MODEL})")
     ap.add_argument("--out", default=str(OUT_DIR), help="output directory")
     ap.add_argument("--json", action="store_true", help="print JSON instead of the transcript")
     ap.add_argument("--clean", action="store_true", help="run the transcript through an LLM for clean prose")
+    ap.add_argument("--video", action="store_true",
+                    help="download the video file (mp4, up to 1080p) instead of transcribing")
+    ap.add_argument("--audio", action="store_true",
+                    help="download the audio track as an mp3 instead of transcribing")
     ap.add_argument("--language", default="en", metavar="LANG",
                     help="spoken language, or 'auto' to detect (default en)")
     ap.add_argument("--cookies-from-browser", default=None, metavar="BROWSER",
@@ -342,6 +442,19 @@ def main() -> None:
     for i, url in enumerate(a.urls, 1):
         if len(a.urls) > 1:
             print(f"[{i}/{len(a.urls)}]", file=sys.stderr)
+
+        if a.video or a.audio:
+            rec = handle_media(url, Path(a.out), a.video, a.audio, a.cookies_from_browser)
+            if a.json:
+                print(json.dumps(rec, indent=2, ensure_ascii=False))
+                continue
+            print(f"\n─── {rec['title'][:80]} ({rec['duration_s']:.0f}s) ───")
+            for kind, path in rec["files"].items():
+                size_mb = Path(path).stat().st_size / 1e6
+                print(f"{kind}: {path}  ({size_mb:.1f} MB)")
+            print()
+            continue
+
         rec = handle(url, a.model, Path(a.out), a.clean, a.cookies_from_browser, a.language)
 
         if a.json:

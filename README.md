@@ -1,7 +1,7 @@
 <div align="center">
   <img src="brand/approved/app-icon.svg" alt="reel2text icon" width="96">
   <br><br>
-  <img src="assets/banner.svg" alt="reel2text — send a Reel or TikTok link, get the words back" width="100%">
+  <img src="assets/banner.svg" alt="reel2text — send a Reel, TikTok or X video link, get the words back" width="100%">
 
   <br>
 
@@ -117,7 +117,30 @@ reel2text <url> [more urls...] [options]
 | `--language LANG` | Spoken language, or `auto` to detect (default `en`) |
 | `--out DIR` | Where transcripts are written (default `~/.local/share/reel2text`) |
 | `--json` | Print the full record — timestamps, confidence, metadata — instead of the text |
+| `--video` | Download the video file (mp4, up to 1080p) instead of transcribing |
+| `--audio` | Download the audio track as an mp3 instead of transcribing |
 | `--cookies-from-browser BROWSER` | For private or age-gated posts (`chrome`, `firefox`, `safari`, …) |
+
+### Download the video, or just the audio
+
+The same link can give you the media instead of the words: `--video` saves the mp4,
+`--audio` saves an mp3, and both flags together save both. No transcription runs, so it
+takes seconds rather than a minute. Works on Instagram Reels, TikToks and X videos.
+
+```console
+$ reel2text https://www.instagram.com/reel/DMm0wR1Nyff/ --video
+$ reel2text https://www.tiktok.com/@uiux.with.rasindu/video/7568143614887382279 --audio
+$ reel2text https://x.com/ycombinator/status/2113284245657735464 --video
+```
+
+```
+─── Video by uiux.asim (0s) ───
+video: ~/.local/share/reel2text/instagram-DMm0wR1Nyff.mp4  (7.5 MB)
+```
+
+Files use the same `<platform>-<id>` name as transcripts (`instagram-…`, `tiktok-…`,
+`x-…`), so `--video --audio` gives you a matched pair. With `--json` the record carries a
+`files` object: `{"video": "/path/x-1.mp4", "audio": "/path/x-1.mp3"}`.
 
 Transcripts save three ways, so nothing is lost and nothing is guessed at:
 
@@ -247,6 +270,7 @@ The goal is a single inbox: send a link, receive the words, on the phone you wer
 - [x] **Engine** — URL in, transcript out, on CPU, no key
 - [x] **Chat** — send a link to an assistant that has this installed and the transcript returns in the thread
 - [x] **Instagram DM server** — webhook, signature verification, dedupe, chunked replies (`reel2text-inbox`)
+- [x] **Download the media** — `--video` and `--audio` for Instagram, TikTok and X links
 - [ ] **Dedicated account live** — needs a Meta app to point the webhook at (see above)
 - [ ] **Share-sheet shortcut**, so a link never touches the clipboard
 - [ ] **Batch mode** over a saved-collection export
