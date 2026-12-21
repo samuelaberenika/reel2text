@@ -1,22 +1,66 @@
 <div align="center">
-  <img src="brand/approved/app-icon.svg" alt="reel2text icon" width="96">
+  <img src="brand/approved/app-icon.svg" alt="reel2text icon" width="112">
   <br><br>
-  <img src="assets/banner.svg" alt="reel2text — send a Reel, TikTok, X or YouTube link, get the words back" width="100%">
+  <img src="assets/banner.svg" alt="reel2text — send a Reel to your account, the words come back in the chat" width="100%">
 
   <br>
 
   [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB?style=flat-square&logo=python&logoColor=white)](#requirements)
   [![No API key needed](https://img.shields.io/badge/API%20key-not%20needed-58A6FF?style=flat-square)](#requirements)
   [![Runs on CPU](https://img.shields.io/badge/GPU-not%20required-D2A8FF?style=flat-square)](#benchmarks)
+  [![No signup](https://img.shields.io/badge/signup-not%20needed-D29922?style=flat-square)](#requirements)
   [![Release](https://img.shields.io/github/v/release/samuelaberenika/reel2text?style=flat-square&color=2EA043)](https://github.com/samuelaberenika/reel2text/releases)
 
   <br>
 
-  **Send a Reel to your assistant. Get the words back in the chat.**
+  **Send a Reel to your account. The words come back in the chat.**
   <br>
-  No transcript site, no copied links, no waiting room. The words come back
-  where you sent the link.
+  No transcript site, no copied links, no waiting room, no signup.
 </div>
+
+---
+
+## Send it a Reel. Get the words back.
+
+You have a dedicated Instagram account for this. You **share a Reel to it** — Instagram's share
+button, no link to copy — and the words come back in the same thread:
+
+> **you** · *[shared a Reel]*
+>
+> **the account** · Working on the transcript — I'll send it here shortly.
+>
+> **the account** · Most beginner websites fail not because of bad design, but because there's no
+> layout strategy. I've seen this a lot: elements just floating around the page, no alignment, no
+> layout, just random placement…
+>
+> **the account** · Reply SUMMARY and I'll send you the key points.
+
+Reply `SUMMARY` when you want the short version, and you get the gist followed by the specifics:
+
+> **you** · summary
+>
+> **the account** · The video argues that layout — not visual polish — is what separates amateur
+> sites from professional ones, and that reading real sites beats watching tutorials.
+>
+> - Elements floating with no alignment usually means there is no underlying grid.
+> - Right-click → **Inspect** on a site you admire, and read its structure rather than copying it.
+> - Study spacing, padding and containers; notice how sections wrap inside one another.
+> - Learn the layout basics *before* opening a design tool.
+
+Three messages: an acknowledgement, one transcript, one offer. Nothing else.
+
+### What makes it painless
+
+- **Share, don't copy.** The share sheet is enough — a Reel arrives as an attachment rather than a
+  URL, and that is read properly. Pasting a link works too.
+- **One message, not five.** The transcript comes back as a **single** message broken into
+  paragraphs. Only a transcript longer than the platform's 1000-character cap continues into a
+  second message, and it does that on paragraph boundaries.
+- **A summary on request.** `SUMMARY` returns a short prose gist plus bullets — the tool names,
+  techniques and numbers the speaker actually gave.
+- **Works on TikTok links too.** Paste a TikTok link into the same DM; the account is one inbox for
+  both (see [On TikTok DMs](#on-tiktok-dms) for why that has to be the arrangement).
+- **Nothing leaves your machine** except the optional cleanup pass. Transcription is local.
 
 ---
 
@@ -26,23 +70,25 @@ You save a Reel because it has something worth keeping. Then getting the words o
 
 | | The usual way | With `reel2text` |
 |---|---|---|
-| **1** | Copy the Reel link | Copy the Reel link |
+| **1** | Copy the Reel link | Share the Reel to your account |
 | **2** | Find a transcript site that supports Instagram | |
 | **3** | Paste the link, hit *generate* | |
 | **4** | Wait through a queue, dismiss an ad, hit the character cap | |
 | **5** | Copy the text out and paste it wherever you actually wanted it | |
-| **6** | | Run one command — text lands in a file |
+| **6** | | The transcript lands in the thread you sent it from |
 | **Cost** | Free tier limits, then a subscription | £0 |
 
 ## Where it came from
 
 > I had an issue this week which led me to build a tool called `reel2text`: I want to send Reels or TikToks to an account and get the transcript back, all in the chat, without needing another website tool. That's how most of my projects start. If something annoys me, I build the fix.
 
-## Two ways to use it
+## Three ways in
 
-**In a chat (what it's for).** Send the link to the assistant — Telegram, Discord, the desktop app, wherever it's reachable — and the transcript comes back in the same thread. No clipboard, no second site, no copy-paste into a chatbot. Works from a phone, which is where Reels are actually watched.
+**The dedicated Instagram account (what it's for).** Share a Reel to it from your phone and the words come back in the thread. No clipboard, no second site, no copying anything into a chatbot.
 
-**On the command line (what's underneath).** The engine is one command, and it's what the chat is calling.
+**Any chat the assistant is in.** Send the link to an assistant that has this installed — Telegram, Discord, the desktop app — and the transcript returns in the same thread.
+
+**The command line (what's underneath).** The engine is one command, and it's what both of the above are calling.
 
 ```console
 $ reel2text https://www.instagram.com/reel/DMm0wR1Nyff/ --clean
@@ -64,22 +110,25 @@ Full file: [`examples/sample-transcript.md`](examples/sample-transcript.md)
 
 ```mermaid
 flowchart LR
-    A["Reel / TikTok URL"] --> B["yt-dlp<br/><small>audio track only</small>"]
+    A["Reel shared to your account<br/><small>or a link pasted into any chat</small>"] --> W["webhook server<br/><small>HMAC signature verified</small>"]
+    W --> B["yt-dlp<br/><small>audio track only</small>"]
     B --> C["ffmpeg<br/><small>16 kHz mono WAV</small>"]
     C --> D["faster-whisper<br/><small>small.en, CPU, int8</small>"]
     D --> E{"confidence<br/>check"}
     E -->|"avg_logprob &gt; -0.45"| F["Transcript"]
     E -->|"likely music only"| G["Flagged, not guessed"]
     F --> H["Optional LLM cleanup<br/><small>fixes misheard words</small>"]
-    F --> I[".txt &nbsp; raw, words as spoken"]
-    F --> J[".json &nbsp; timestamps + metadata"]
-    H --> K[".md &nbsp; clean prose"]
+    H --> I["Back in the same thread<br/><small>one message, in paragraphs</small>"]
+    I --> J["Reply SUMMARY<br/><small>gist, then bullets</small>"]
+    F --> K[".txt &nbsp; raw, words as spoken"]
+    F --> L[".json &nbsp; timestamps + metadata"]
+    H --> M[".md &nbsp; clean prose"]
 
     classDef step fill:#161B22,stroke:#30363D,color:#E6EDF3
     classDef out fill:#0D2818,stroke:#2EA043,color:#E6EDF3
     classDef warn fill:#2D1618,stroke:#F85149,color:#E6EDF3
-    class A,B,C,D,H step
-    class F,I,J,K out
+    class A,W,B,C,D,H step
+    class F,I,J,K,L,M out
     class G warn
 ```
 
@@ -166,13 +215,15 @@ Transcripts save three ways, so nothing is lost and nothing is guessed at:
 | **ffmpeg** | Audio conversion | Required |
 | **yt-dlp** | Fetching the video | Required |
 | **Python 3.9+** | The tool | Brings its own `faster-whisper` and `numpy` |
-| **An LLM endpoint** | `--clean` only | Entirely optional — see below |
+| **An LLM endpoint** | `--clean` and `SUMMARY` only | Entirely optional — see below |
 | **GPU** | Nothing | Runs on CPU |
 | **API key** | Nothing | Transcription never leaves your machine |
 
-### Optional: the cleanup pass
+### Optional: the cleanup pass and summaries
 
-Transcription needs no key at all. `--clean` is the only part that talks to a model, and it accepts **any OpenAI-compatible endpoint** — your own GPU box, LM Studio, Ollama, OpenRouter, a work gateway, whatever you already have.
+Transcription needs no key at all. Cleanup and summaries are the only parts that talk to a model,
+and they accept **any OpenAI-compatible endpoint** — your own GPU box, LM Studio, Ollama,
+OpenRouter, a work gateway, whatever you already have.
 
 ```bash
 export REEL2TEXT_API_BASE="https://your-endpoint/v1"
@@ -180,11 +231,29 @@ export REEL2TEXT_API_KEY="..."
 export REEL2TEXT_MODEL="your-model"
 ```
 
-Or drop the same three values in `~/.config/reel2text/config.json` as `base_url`, `api_key`, `model`. Leave it unset and everything still works — you just get the raw transcript.
+Or drop the same three values in `~/.config/reel2text/config.json` as `base_url`, `api_key`, `model`.
+Leave it unset and everything still works — you just get the raw transcript, and `SUMMARY` says it
+couldn't build one rather than failing quietly.
 
-## Running the inbox (a dedicated Instagram account)
+---
 
-`reel2text-inbox` is the DM server. A message containing a Reel or TikTok link comes in, the transcript goes back in the same thread.
+## Running the dedicated account
+
+`reel2text-inbox` is the DM server. A message containing a Reel or TikTok link comes in, the
+transcript goes back in the same thread.
+
+```bash
+reel2text-bot start     # bring the bot and its tunnel up, and point Meta at it
+reel2text-bot status    # is it up, and is Meta posting to the right place?
+reel2text-bot stop      # take it down
+```
+
+`start` is idempotent, and `status` is the one to trust: it compares the address your bot is
+actually reachable at against the callback URL Meta holds, and says so plainly when they disagree.
+That check exists because of the failure described below — the bot can look perfectly healthy while
+receiving nothing at all.
+
+Under the hood, or to run it yourself:
 
 ```bash
 export IG_APP_SECRET="..."             # Meta app secret — verifies incoming webhooks
@@ -195,19 +264,26 @@ reel2text-inbox --port 8089
 reel2text-inbox --dry-run
 ```
 
-### Setting up the dedicated account
+### Setting up the account
 
 1. **Make a new Instagram account** for this — don't use your personal one. It needs no followers and no posts.
 2. **Switch it to a professional account** (Settings → Account type). Creator or Business both work.
 3. **Allow connected tools**: Settings → *Messages and story replies* → *Connected tools* → turn on access. Skip this and the API silently receives nothing.
 4. **Create a Meta app** at [developers.facebook.com](https://developers.facebook.com) — type **Business**, then add the **Instagram** product.
 5. **Grant the two scopes** `instagram_business_basic` and `instagram_business_manage_messages`, and take a long-lived access token.
-6. **Point the webhook** at your server: `https://your-host/webhook`, with your verify token. Subscribe to the **`messages`** field.
-7. **Set the app live.** Meta only delivers webhooks to a published app — the Development toggle receives nothing. With no App Review, deliveries reach only people with a role on the app, which for a personal tool is just you.
+6. **Point the webhook** at your server: `https://your-host/webhook`, with your verify token.
+7. **Subscribe the `messages` field**, and check the field list is actually ticked. Fields only appear *after* the callback URL is saved, so it is easy to save and walk away with nothing subscribed — the bot then receives nothing, and no error appears anywhere.
+8. **Confirm the account is subscribed**, not just the app: `GET /{ig-id}/subscribed_apps` should list `messages`.
+9. **Set the app live.** Meta only delivers webhooks to a published app. With no App Review, deliveries reach only people with a role on the app, which for a personal tool is just you.
 
-Two things that bite here. A **Facebook Page is not required** if you use the newer Instagram API with Instagram Login (`graph.instagram.com`) — that's the old Messenger-mediated path. And Meta **retries** any webhook it doesn't get a fast 200 for, so the server acknowledges first and transcribes in the background; the transcript lands as a follow-up message a minute later, which is why it opens with *"On it — give me a minute."*
+A **Facebook Page is not required** if you use the Instagram API with Instagram Login
+(`graph.instagram.com`) — requiring one is the older, Messenger-mediated path.
 
-Replies are capped at 1000 characters, so long transcripts arrive as several consecutive messages, split on sentence boundaries.
+**The trap worth knowing about.** A Cloudflare *quick* tunnel — the free one — is handed a **new
+random hostname every time it starts**. Meta carries on posting to the old one, so the bot comes
+back looking healthy and receives nothing, with no error on either side. `reel2text-bot start`
+therefore re-points Meta at the new hostname itself, reading the current field list back first and
+posting it unchanged, so re-pointing never disturbs which events are subscribed.
 
 ## On TikTok DMs
 
@@ -225,7 +301,6 @@ That leaves three honest options:
 
 So a dedicated TikTok account can exist as a presence, but it cannot be a mailbox. The Instagram account is the mailbox, and TikTok links arrive through it.
 
-
 ## Benchmarks
 
 Measured on a **1 vCPU / 4 GB** box with no GPU — deliberately the worst case. Times are for a 59-second Reel and include download and conversion.
@@ -239,6 +314,8 @@ Measured on a **1 vCPU / 4 GB** box with no GPU — deliberately the worst case.
 A faster machine scales this roughly linearly, so the bigger models become
 practical as cores go up.
 
+Idle, the DM server costs about **36 MB of RAM and zero tokens** — nothing calls a model until a
+link arrives, and the Whisper model is loaded per message rather than held.
 
 ## When it says no
 
@@ -261,17 +338,23 @@ Music-only Reels are the classic trap: force a speech model onto a music track a
 | `this link needs a login` | Private or age-gated post — add `--cookies-from-browser chrome` |
 | `low confidence` on a talky Reel | Try `--model medium.en`, or `--language` for a non-English Reel |
 | `YouTube is asking this machine to sign in (bot check)` | Export `cookies.txt` from a signed-in browser and set `REEL2TEXT_COOKIES=/path/cookies.txt`; or `--cookies-from-browser chrome` |
-| Cleanup silently skipped | No endpoint configured — check the three env vars above |
+| Cleanup silently skipped, raw text returned | No endpoint configured, or the key is stale — check the three env vars above |
+| The bot is running but nothing arrives | Run `reel2text-bot status`. It compares the bot's live address against the callback URL Meta holds and tells you if they disagree |
+| Nothing arrives at all, and the URL matches | Check the `messages` field is subscribed in Meta's dashboard, and that the Instagram account has *Connected tools* switched on |
 
 ## Limitations
 
 Stated plainly, because knowing where a tool stops is part of using it.
 
+- **The platform caps a DM at 1000 characters.** That is Meta's limit, not a setting. A transcript
+  that fits arrives as one message; past roughly 970 characters it has to continue in a second. The
+  split is made on paragraph boundaries, so it reads as a continuation rather than a cut.
 - **English by default.** Set `--language`, or `auto` to detect.
 - **Speech, not on-screen text.** If a Reel's content is text overlays with music, there is nothing to transcribe — the tool says so rather than inventing it.
 - **One Reel at a time on a small box.** Whisper is CPU-bound here; budget roughly a minute per Reel on one core.
 - **`--clean` can reword.** It fixes misheard terms and drops filler, and it is told not to add advice — but if you need the exact words, use the `.txt` and skip the pass.
 - **Only what yt-dlp can reach.** Public posts work with no setup; private ones need cookies.
+- **Nothing restarts itself.** If the machine reboots, run `reel2text-bot start`.
 
 ## Roadmap
 
@@ -279,9 +362,11 @@ The goal is a single inbox: send a link, receive the words, on the phone you wer
 
 - [x] **Engine** — URL in, transcript out, on CPU, no key
 - [x] **Chat** — send a link to an assistant that has this installed and the transcript returns in the thread
-- [x] **Instagram DM server** — webhook, signature verification, dedupe, chunked replies (`reel2text-inbox`)
+- [x] **Instagram DM server** — webhook, signature verification, dedupe, one-message replies (`reel2text-inbox`)
 - [x] **Download the media** — `--video`, `--audio` and `--thumbnail` for Instagram, TikTok, X and YouTube (watch, Shorts, live)
-- [ ] **Dedicated account live** — needs a Meta app to point the webhook at (see above)
-- [ ] **Share-sheet shortcut**, so a link never touches the clipboard
+- [x] **Dedicated account live** — a real account receiving shares, replying in the thread
+- [x] **Share, don't copy** — a Reel shared as an attachment is read, not just a pasted URL
+- [x] **One message, in paragraphs** — and a summary on request, with bullets
+- [x] **Bot control** — `reel2text-bot start | stop | status`, with Meta re-pointed automatically
+- [ ] **Share-sheet shortcut**, so a link never touches the clipboard at all
 - [ ] **Batch mode** over a saved-collection export
-
